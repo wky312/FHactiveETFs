@@ -1,0 +1,369 @@
+{
+  "date": "2026-11-30",
+  "scanned_at": "2026-12-01T18:20:30+08:00",
+  "config_snapshot": {
+    "r1": {
+      "min_daily_pct": 3.0,
+      "top_n_holdings": 10
+    },
+    "r2": {
+      "overweight_multiple": 2.0,
+      "overweight_min_weight_pct": 1.0,
+      "min_daily_pct": 5.0,
+      "new_high_lookback_days": 60,
+      "exclusive_score_multiplier": 1.5
+    },
+    "r3": {
+      "lookback_trading_days": 20,
+      "min_qty_change_pct": 10.0,
+      "min_weight_pct": 0.5,
+      "tiers_pct": [
+        8,
+        15,
+        30
+      ]
+    },
+    "r4": {
+      "streak_days": [
+        3,
+        5,
+        10
+      ],
+      "rank_top_n": 3,
+      "new_high_cooldown_trading_days": 5,
+      "benchmark_ticker": null
+    },
+    "r5": {
+      "streak_days": [
+        5,
+        10,
+        20
+      ],
+      "aum_milestone_billion_twd": 50,
+      "single_day_min_billion_twd": 1.0,
+      "peer_group": "overseas"
+    },
+    "scoring": {
+      "r3_multiplier": 2.0,
+      "r4_streak_multiplier": 3.0,
+      "r4_rank_multiplier": 10.0,
+      "r4_new_high_score": 15.0,
+      "r5_streak_multiplier": 2.0,
+      "r5_milestone_score": 12.0,
+      "r5_single_day_first_score": 10.0
+    }
+  },
+  "sources": {
+    "own_holdings": "ok",
+    "attr_supabase": "ok",
+    "twse_mis": "ok",
+    "yahoo": "ok",
+    "site_peer_performance": "ok",
+    "site_cumulative_return": "ok",
+    "peer_redemption": "ok"
+  },
+  "skipped_rules": [],
+  "candidates": [
+    {
+      "id": "R3-PANW US-20261117-t30",
+      "rule": "R3",
+      "score": 61.22,
+      "selected": true,
+      "fact": "11/17 加碼的 Palo Alto Networks Inc 至今 +30.6%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/17 加碼Palo Alto Networks Inc，至今上漲 30.6%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "PANW US",
+        "event_date": "2026-11-17",
+        "direction": "add",
+        "qty_change_pct": 14.1,
+        "weight_pct": 2.46,
+        "return_since_pct": 30.61,
+        "tier": 30
+      }
+    },
+    {
+      "id": "R1-NET US-2026-11-30",
+      "rule": "R1",
+      "score": 52.66,
+      "selected": true,
+      "fact": "Cloudflare公司昨日 +11.78%，00409A 持股 4.47%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "昨日 Cloudflare公司（NET）上漲約 11.78%。\n00409A 自 8/28 首次買進，並於 11/12、11/13、11/16、11/23 加碼；截至 11/30 持有 41.592 張、占淨值 4.467%，報酬約 +9.6%。",
+      "data": {
+        "stockid": "NET US",
+        "pct_change": 11.78,
+        "weight_pct": 4.47,
+        "is_heaviest_among_universe": false,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R1-PANW US-2026-11-30",
+      "rule": "R1",
+      "score": 44.51,
+      "selected": true,
+      "fact": "Palo Alto Networks Inc昨日 +10.14%，00409A 持股 4.39%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "昨日 Palo Alto Networks Inc（PANW）上漲約 10.14%。\n00409A 自 8/28 首次買進，並於 11/17、11/19、11/20、11/23 加碼；截至 11/30 持有 33.6 張、占淨值 4.394%，報酬約 +10.1%。",
+      "data": {
+        "stockid": "PANW US",
+        "pct_change": 10.14,
+        "weight_pct": 4.39,
+        "is_heaviest_among_universe": false,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R1-CRWD US-2026-11-30",
+      "rule": "R1",
+      "score": 34.82,
+      "selected": true,
+      "fact": "Crowdstrike控股公司昨日 +8.31%，00409A 持股 4.19%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "昨日 Crowdstrike控股公司（CRWD）上漲約 8.31%。\n00409A 自 8/31 首次買進，並於 9/1、9/14 加碼；截至 11/30 持有 55 張、占淨值 4.189%，報酬約 +4.2%。",
+      "data": {
+        "stockid": "CRWD US",
+        "pct_change": 8.31,
+        "weight_pct": 4.19,
+        "is_heaviest_among_universe": false,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R3-NTRA US-20261120-t15",
+      "rule": "R3",
+      "score": 34.08,
+      "selected": true,
+      "fact": "11/20 加碼的 那提拉公司 至今 +17.0%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/20 加碼那提拉公司，至今上漲 17.0%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "NTRA US",
+        "event_date": "2026-11-20",
+        "direction": "add",
+        "qty_change_pct": 23.8,
+        "weight_pct": 1.531,
+        "return_since_pct": 17.04,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-OKTA US-20261102-t15",
+      "rule": "R3",
+      "score": 33.89,
+      "selected": false,
+      "fact": "11/2 加碼的 Okta公司 至今 +16.9%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/2 加碼Okta公司，至今上漲 16.9%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "OKTA US",
+        "event_date": "2026-11-02",
+        "direction": "add",
+        "qty_change_pct": 20.0,
+        "weight_pct": 1.552,
+        "return_since_pct": 16.95,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-ANT US-20261127-t15",
+      "rule": "R3",
+      "score": 31.72,
+      "selected": false,
+      "fact": "11/27 加碼的 Anthropic PBC 至今 +15.9%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/27 加碼Anthropic PBC，至今上漲 15.9%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "ANT US",
+        "event_date": "2026-11-27",
+        "direction": "add",
+        "qty_change_pct": 18.8,
+        "weight_pct": 1.778,
+        "return_since_pct": 15.86,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-FROG US-20261120-t15",
+      "rule": "R3",
+      "score": 31.54,
+      "selected": false,
+      "fact": "11/20 加碼的 JFrog有限公司 至今 +15.8%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/20 加碼JFrog有限公司，至今上漲 15.8%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "FROG US",
+        "event_date": "2026-11-20",
+        "direction": "add",
+        "qty_change_pct": 17.1,
+        "weight_pct": 1.74,
+        "return_since_pct": 15.77,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-COHR US-20261118-t8",
+      "rule": "R3",
+      "score": 28.0,
+      "selected": false,
+      "fact": "11/18 加碼的 高意公司 至今 +14.0%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/18 加碼高意公司，至今上漲 14.0%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "COHR US",
+        "event_date": "2026-11-18",
+        "direction": "add",
+        "qty_change_pct": 91.4,
+        "weight_pct": 2.594,
+        "return_since_pct": 14.0,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-TTWO US-20261119-t8",
+      "rule": "R3",
+      "score": 27.76,
+      "selected": false,
+      "fact": "11/19 加碼的 Take-Two互動軟體公司 至今 +13.9%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/19 加碼Take-Two互動軟體公司，至今上漲 13.9%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "TTWO US",
+        "event_date": "2026-11-19",
+        "direction": "add",
+        "qty_change_pct": 100.0,
+        "weight_pct": 0.832,
+        "return_since_pct": 13.88,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R1-SPCX US-2026-11-30",
+      "rule": "R1",
+      "score": 26.63,
+      "selected": false,
+      "fact": "太空探索科技公司昨日 +3.24%，00409A 持股 8.22%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "昨日 太空探索科技公司（SPCX）上漲約 3.24%。\n00409A 自 8/27 首次買進，並於 11/9、11/12、11/13、11/16 加碼；截至 11/30 持有 184 張、占淨值 8.216%，報酬約 -4.2%。",
+      "data": {
+        "stockid": "SPCX US",
+        "pct_change": 3.24,
+        "weight_pct": 8.22,
+        "is_heaviest_among_universe": false,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R3-NTSK US-20261123-t8",
+      "rule": "R3",
+      "score": 21.84,
+      "selected": false,
+      "fact": "11/23 加碼的 Netskope Inc 至今 +10.9%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/23 加碼Netskope Inc，至今上漲 10.9%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "NTSK US",
+        "event_date": "2026-11-23",
+        "direction": "add",
+        "qty_change_pct": 100.0,
+        "weight_pct": 0.72,
+        "return_since_pct": 10.92,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-TSLA US-20261119-t8",
+      "rule": "R3",
+      "score": 21.0,
+      "selected": false,
+      "fact": "11/19 加碼的 特斯拉公司 至今 +10.5%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/19 加碼特斯拉公司，至今上漲 10.5%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "TSLA US",
+        "event_date": "2026-11-19",
+        "direction": "add",
+        "qty_change_pct": 100.0,
+        "weight_pct": 0.622,
+        "return_since_pct": 10.5,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-NET US-20261110-t8",
+      "rule": "R3",
+      "score": 16.97,
+      "selected": false,
+      "fact": "11/10 加碼的 Cloudflare公司 至今 +8.5%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/10 加碼Cloudflare公司，至今上漲 8.5%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "NET US",
+        "event_date": "2026-11-10",
+        "direction": "add",
+        "qty_change_pct": 22.2,
+        "weight_pct": 2.457,
+        "return_since_pct": 8.49,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R1-SNOW US-2026-11-30",
+      "rule": "R1",
+      "score": 13.99,
+      "selected": false,
+      "fact": "Snowflake公司昨日 +5.4%，00409A 持股 2.59%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "昨日 Snowflake公司（SNOW）上漲約 5.4%。\n00409A 自 8/28 首次買進，並於 9/1、9/3、10/13、10/14 加碼；截至 11/30 持有 27.5 張、占淨值 2.593%，報酬約 -15.0%。",
+      "data": {
+        "stockid": "SNOW US",
+        "pct_change": 5.4,
+        "weight_pct": 2.59,
+        "is_heaviest_among_universe": false,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R1-ANET US-2026-11-30",
+      "rule": "R1",
+      "score": 12.0,
+      "selected": false,
+      "fact": "Arista網路公司昨日 +4.24%，00409A 持股 2.83%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "昨日 Arista網路公司（ANET）上漲約 4.24%。\n00409A 自 11/4 首次買進，並於 11/12、11/13、11/16、11/18 加碼；截至 11/30 持有 48 張、占淨值 2.83%，報酬約 -4.5%。",
+      "data": {
+        "stockid": "ANET US",
+        "pct_change": 4.24,
+        "weight_pct": 2.83,
+        "is_heaviest_among_universe": false,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R1-TSM US-2026-11-30",
+      "rule": "R1",
+      "score": 10.85,
+      "selected": false,
+      "fact": "台灣積體電路製造股份有限公司昨日 +3.4%，00409A 持股 3.19%、為海外主動 ETF 觀測群 9 檔中持有最重",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "昨日 台灣積體電路製造股份有限公司（TSM）上漲約 3.4%。\n00409A 自 8/28 首次買進，並於 11/6、11/18、11/24 加碼；截至 11/30 持有 27 張、占淨值 3.194%，報酬約 -8.4%。",
+      "data": {
+        "stockid": "TSM US",
+        "pct_change": 3.4,
+        "weight_pct": 3.19,
+        "is_heaviest_among_universe": true,
+        "universe_size": 9
+      }
+    }
+  ],
+  "push": {
+    "attempted": true,
+    "sent": true,
+    "reason": null,
+    "message_chars": 841,
+    "line_status": 200,
+    "candidate_count": 17,
+    "selected_count": 5
+  }
+}
