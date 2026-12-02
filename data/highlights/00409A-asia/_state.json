@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-01T03:49:35+08:00",
+  "updated_at": "2026-12-02T11:47:01+08:00",
   "pushed_dates": [
     "2026-10-07",
     "2026-10-08",
@@ -26,14 +26,11 @@
     "2026-11-12",
     "2026-11-13",
     "2026-11-20",
-    "2026-11-24"
+    "2026-11-24",
+    "2026-12-02"
   ],
   "r3_events": {
     "6976 JP|2026/10/01": {
-      "direction": "add",
-      "tier_pushed": 8
-    },
-    "6981 JP|2026/09/24": {
       "direction": "add",
       "tier_pushed": 8
     },
@@ -101,10 +98,6 @@
       "direction": "trim",
       "tier_pushed": 15
     },
-    "6510|2026/09/24": {
-      "direction": "trim",
-      "tier_pushed": 8
-    },
     "6510|2026/09/29": {
       "direction": "trim",
       "tier_pushed": 8
@@ -151,7 +144,7 @@
     },
     "3026|2026/11/04": {
       "direction": "trim",
-      "tier_pushed": 8
+      "tier_pushed": 15
     },
     "6805|2026/10/12": {
       "direction": "trim",
@@ -171,6 +164,22 @@
     },
     "6857 JP|2026/10/21": {
       "direction": "trim",
+      "tier_pushed": 15
+    },
+    "2383|2026/11/25": {
+      "direction": "add",
+      "tier_pushed": 15
+    },
+    "3189|2026/11/11": {
+      "direction": "trim",
+      "tier_pushed": 15
+    },
+    "6223|2026/11/27": {
+      "direction": "add",
+      "tier_pushed": 15
+    },
+    "4004 JP|2026/11/24": {
+      "direction": "add",
       "tier_pushed": 15
     }
   },
