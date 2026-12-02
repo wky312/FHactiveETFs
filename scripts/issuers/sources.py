@@ -514,13 +514,30 @@ _TAISHIN_ROW_RE = re.compile(
 )
 
 
-@register("00987A")
+@register("00987A", "00416A")
 def taishin(ticker: str, date: str | None = None) -> list[dict]:
-    s = _session("https://www.tsit.com.tw/")
-    s.headers["Accept"] = "text/html,application/xhtml+xml"
-    res = _get(s, f"https://www.tsit.com.tw/ETF/Home/ETFSeriesDetail/{ticker}", timeout=30)
-    res.raise_for_status()
-    html = res.text
+    import sys, time
+    url = f"https://www.tsit.com.tw/ETF/Home/ETFSeriesDetail/{ticker}"
+    html = ""
+    # 2026-12：台新對 GitHub 偶爾回 HTTP 200 的錯誤頁（<title>Error</title>、約 730 bytes；00416A 實測
+    # 第 1 次失敗、換新 session 第 2 次成功）→ 先逛 ETF 首頁拿 cookie，錯誤頁就換 session 退避重試。
+    for attempt in range(4):
+        if attempt:
+            time.sleep(6 * attempt)
+        s = _session("https://www.tsit.com.tw/")
+        s.headers["Accept"] = "text/html,application/xhtml+xml"
+        s.headers["Accept-Language"] = "zh-TW,zh;q=0.9"
+        try:
+            _get(s, "https://www.tsit.com.tw/ETF/Home/ETFSeries", timeout=30)
+        except Exception:  # noqa: BLE001
+            pass
+        s.headers["Referer"] = "https://www.tsit.com.tw/ETF/Home/ETFSeries"
+        res = _get(s, url, timeout=30)
+        res.raise_for_status()
+        html = res.text
+        if "<title>Error</title>" not in html and len(html) > 5000:
+            break
+        print(f"  [台新] {ticker} 第 {attempt + 1} 次拿到錯誤頁（{len(html)} bytes），重試", file=sys.stderr)
     # 持股日：取頁面上**所有**日期的最大值，再交給 mk_row clamp 到最近一個平日。
     # ⚠ 原本寫「<= 今天的最大日期」會壞：頁面最新的那個日期其實是**次一公告日**（實測
     #   2026-10-03 當天 00987A/00986A 的頁面只有 2025-12-16 / 2025-12-30 / 2026-10-05），
@@ -695,3 +712,34 @@ def kgi(ticker: str, date: str | None = None) -> list[dict]:
         if out:
             best_date, best_rows = nav_date, out
     return _filter_tw(best_rows)
+
+
+# ---------------------------------------------------------------------------
+# 玉山（00413A，2026-11-11 掛牌）：POST /ETFAPI/GetFundAssets  body {"FundID":"54"}（JSON）
+# 回 Entries.Data.FundAsset.NavDate + Table[]；TableTitle=="股票" 那張表的列是
+# [股票代號, 股票名稱, 股數, 權重(%)]。只有最新一天。2026-12 實測 GitHub Actions 抓得到。
+# ---------------------------------------------------------------------------
+_ESUN_FUND = {"00413A": "54"}
+
+
+@register("00413A")
+def esun(ticker: str, date: str | None = None) -> list[dict]:
+    s = _session("https://www.esunam.com/ETF/")
+    s.headers["Content-Type"] = "application/json"
+    res = _post(s, "https://www.esunam.com/ETFAPI/GetFundAssets",
+                data=json.dumps({"FundID": _ESUN_FUND[ticker]}), timeout=30)
+    res.raise_for_status()
+    data = ((res.json() or {}).get("Entries") or {}).get("Data") or {}
+    ddate = norm_date(str((data.get("FundAsset") or {}).get("NavDate") or "")) or today_tpe()
+    out = []
+    for t in data.get("Table") or []:
+        if (t.get("TableTitle") or "").strip() != "股票":
+            continue
+        for row in t.get("Rows") or []:
+            if len(row) < 4:
+                continue
+            sid = str(row[0]).strip().upper()
+            if not is_tw_stock(sid):
+                continue
+            out.append(mk_row(ddate, sid, row[1], row[2], row[3]))
+    return _filter_tw(out)
