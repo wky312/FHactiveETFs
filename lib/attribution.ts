@@ -14,6 +14,16 @@
  * 這是 scripts/attribution.py 的忠實 TypeScript 移植版本（含息走 dividend 表）。
  */
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { loadStoredHoldings } from './holdingsStore';
+
+/* 共用 Supabase（active-etf-tracker）`etf`／`holding` 表還沒收錄的台股主動式 ETF：
+   改讀本 repo 的持股存檔 data/holdings/<fundId>.json（每日排程 update_holdings.py 寫入）。
+   作法同 lib/dailyChange.ts 的 FHTRUST_EXTRA_FUNDS。tracker 日後登記同代號 → 以 DB 為準（自動略過）。
+   個股報價仍走 DB 的 price_adj；存檔裡有、但 DB 沒報價的個股會略過，結果附提醒。 */
+const EXTRA_FUNDS: { ticker: string; name: string; fundId: string }[] = [
+  { ticker: '00410A', name: '主動永豐科技趨勢', fundId: '00410A' },   // 2026-07-28 掛牌，存檔自 2026-10-02
+  { ticker: '00418A', name: '主動復華台灣新星', fundId: 'ETF27' },    // 2026-11-11 掛牌，存檔自 2026-10-30
+];
 
 const PAGE = 1000;
 const SID_RE = /^[0-9]{4,6}$/;
@@ -55,7 +65,28 @@ export async function listFunds(): Promise<FundOption[]> {
     .from('etf').select('ticker,name')
     .eq('market', 'tw').in('type', ['equity', 'index']).order('ticker');
   if (error) throw new Error(`讀取基金清單失敗：${error.message}`);
-  return (data ?? []).map((r: { ticker: string; name: string }) => ({ ticker: r.ticker, name: r.name }));
+  const list = (data ?? []).map((r: { ticker: string; name: string }) => ({ ticker: r.ticker, name: r.name }));
+  const have = new Set(list.map(f => f.ticker));
+  for (const e of EXTRA_FUNDS) {
+    if (!have.has(e.ticker) && loadStoredHoldings(e.fundId)) list.push({ ticker: e.ticker, name: e.name });
+  }
+  return list.sort((a, b) => a.ticker.localeCompare(b.ticker));
+}
+
+/** 從本 repo 持股存檔讀 tracker 沒有的基金，轉成與 DB `holding` 同形狀的列。 */
+function extraHoldings(ticker: string, startD: string, endD: string): Hold[] {
+  const e = EXTRA_FUNDS.find(f => f.ticker === ticker);
+  const store = e ? loadStoredHoldings(e.fundId) : null;
+  if (!store) return [];
+  const out: Hold[] = [];
+  for (const [key, recs] of Object.entries(store.days)) {
+    const date = key.replaceAll('/', '-');
+    if (date < startD || date > endD) continue;
+    for (const r of recs) {
+      out.push({ ticker, date, stockid: r.c, stockname: store.names?.[r.c] ?? '', prate: r.p });
+    }
+  }
+  return out;
 }
 
 export interface StockAttr {
@@ -96,9 +127,12 @@ export async function compute(
 
   const db = getDb();
 
-  const hold = (await pageAll<Hold>(db, 'holding', 'ticker,date,stockid,stockname,prate',
+  const dbHold = await pageAll<Hold>(db, 'holding', 'ticker,date,stockid,stockname,prate',
     q => q.in('ticker', [A, B]).gte('date', startD).lte('date', endD)
-          .order('date').order('ticker').order('stockid')))
+          .order('date').order('ticker').order('stockid'));
+  const inDb = new Set(dbHold.map(r => r.ticker));
+  const fromStore = [A, B].filter(t => !inDb.has(t) && EXTRA_FUNDS.some(e => e.ticker === t));
+  const hold = [...dbHold, ...fromStore.flatMap(t => extraHoldings(t, startD, endD))]
     .filter(r => SID_RE.test(r.stockid));
   if (!hold.length) return { error: `查無 ${A} 或 ${B} 在此區間的持股資料。` };
 
@@ -184,10 +218,24 @@ export async function compute(
       + `最近交易日的價格可能尚未更新，請改用較早的結束日或稍後再試。` };
   }
   // 尾端有交易日缺報價 → 自動截短到最後有報價日，並附上提醒（避免「以為算到 6/26、其實只到 6/24」）。
-  const warning = lastPriced !== requestedEnd
-    ? `價格資料僅更新至 ${lastPriced}，${requestedEnd} 之前部分交易日尚無報價；`
-      + `結果已自動截短至 ${lastPriced}。`
-    : undefined;
+  const warnings: string[] = [];
+  if (lastPriced !== requestedEnd) {
+    warnings.push(`價格資料僅更新至 ${lastPriced}，${requestedEnd} 之前部分交易日尚無報價；`
+      + `結果已自動截短至 ${lastPriced}。`);
+  }
+  for (const t of fromStore) {
+    // 存檔基金的持股，若有個股在 DB 沒有報價就不會被計入 → 算平均權重缺口給使用者參考
+    let tot = 0, miss = 0, n = 0;
+    for (const dm of weight[t].values()) {
+      for (const [sid, w] of dm) { tot += w; if (!price.has(sid)) miss += w; }
+      n++;
+    }
+    const pct = tot > 0 ? miss / tot * 100 : 0;
+    if (n && pct >= 1) {
+      warnings.push(`${t} 持股取自本站存檔，其中約 ${pct.toFixed(1)}% 權重的個股在報價資料庫查無價格，未計入歸因。`);
+    }
+  }
+  const warning = warnings.length ? warnings.join(' ') : undefined;
 
   const avgWeight = (fund: string, sid: string): number => {
     const days = weight[fund];
