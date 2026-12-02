@@ -516,11 +516,28 @@ _TAISHIN_ROW_RE = re.compile(
 
 @register("00987A", "00416A")
 def taishin(ticker: str, date: str | None = None) -> list[dict]:
-    s = _session("https://www.tsit.com.tw/")
-    s.headers["Accept"] = "text/html,application/xhtml+xml"
-    res = _get(s, f"https://www.tsit.com.tw/ETF/Home/ETFSeriesDetail/{ticker}", timeout=30)
-    res.raise_for_status()
-    html = res.text
+    import sys, time
+    url = f"https://www.tsit.com.tw/ETF/Home/ETFSeriesDetail/{ticker}"
+    html = ""
+    # 2026-12：台新對 GitHub 偶爾回 HTTP 200 的錯誤頁（<title>Error</title>、約 730 bytes；00416A 實測
+    # 第 1 次失敗、換新 session 第 2 次成功）→ 先逛 ETF 首頁拿 cookie，錯誤頁就換 session 退避重試。
+    for attempt in range(4):
+        if attempt:
+            time.sleep(6 * attempt)
+        s = _session("https://www.tsit.com.tw/")
+        s.headers["Accept"] = "text/html,application/xhtml+xml"
+        s.headers["Accept-Language"] = "zh-TW,zh;q=0.9"
+        try:
+            _get(s, "https://www.tsit.com.tw/ETF/Home/ETFSeries", timeout=30)
+        except Exception:  # noqa: BLE001
+            pass
+        s.headers["Referer"] = "https://www.tsit.com.tw/ETF/Home/ETFSeries"
+        res = _get(s, url, timeout=30)
+        res.raise_for_status()
+        html = res.text
+        if "<title>Error</title>" not in html and len(html) > 5000:
+            break
+        print(f"  [台新] {ticker} 第 {attempt + 1} 次拿到錯誤頁（{len(html)} bytes），重試", file=sys.stderr)
     # 持股日：取頁面上**所有**日期的最大值，再交給 mk_row clamp 到最近一個平日。
     # ⚠ 原本寫「<= 今天的最大日期」會壞：頁面最新的那個日期其實是**次一公告日**（實測
     #   2026-10-03 當天 00987A/00986A 的頁面只有 2025-12-16 / 2025-12-30 / 2026-10-05），
