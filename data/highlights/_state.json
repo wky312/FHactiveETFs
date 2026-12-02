@@ -1,7 +1,6 @@
 {
-  "updated_at": "2026-12-01T02:39:31+08:00",
+  "updated_at": "2026-12-02T09:32:52+08:00",
   "pushed_dates": [
-    "2026-08-10",
     "2026-08-11",
     "2026-08-12",
     "2026-08-13",
@@ -60,13 +59,10 @@
     "2026-11-25",
     "2026-11-26",
     "2026-11-27",
-    "2026-12-01"
+    "2026-12-01",
+    "2026-12-02"
   ],
   "r3_events": {
-    "1303|2026/09/30": {
-      "direction": "add",
-      "tier_pushed": 30
-    },
     "6505|2026/10/01": {
       "direction": "add",
       "tier_pushed": 30
@@ -104,14 +100,6 @@
       "tier_pushed": 8
     },
     "3711|2026/10/02": {
-      "direction": "trim",
-      "tier_pushed": 8
-    },
-    "6223|2026/09/30": {
-      "direction": "trim",
-      "tier_pushed": 8
-    },
-    "2345|2026/09/30": {
       "direction": "trim",
       "tier_pushed": 8
     },
@@ -174,6 +162,22 @@
     "6505|2026/11/05": {
       "direction": "trim",
       "tier_pushed": 8
+    },
+    "6223|2026/11/25": {
+      "direction": "add",
+      "tier_pushed": 30
+    },
+    "4958|2026/11/25": {
+      "direction": "add",
+      "tier_pushed": 15
+    },
+    "3665|2026/11/17": {
+      "direction": "add",
+      "tier_pushed": 15
+    },
+    "5274|2026/11/27": {
+      "direction": "add",
+      "tier_pushed": 15
     }
   },
   "r4_rank": {
