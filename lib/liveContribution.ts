@@ -11,7 +11,7 @@
  * - 只是估算：沒有計入現金、期貨、盤中換股、費用與 ETF 市價的折溢價。
  *
  * 與 lib/marketImpact.ts（收盤影響）的差別：那支只看「單一市場、已定案的收盤」並寫入持久快取；
- * 本模組是全部市場、跟著即時報價走，只做 30 秒記憶體快取。
+ * 本模組是全部市場、跟著即時報價走，只做 5 秒記憶體快取。
  */
 import { OVERSEAS_FUNDS } from './overseasFunds';
 import { buildOverseasDayMap, isCashLike, canonOf } from './overseasAttribution';
@@ -139,8 +139,8 @@ function twState(dateIso: string | null): 'open' | 'closed' {
   return dateIso === today && hhmm >= '09:00' && hhmm < '13:35' ? 'open' : 'closed';
 }
 
-/* ── 快取：持股 10 分鐘、整份結果 30 秒 ── */
-const HOLD_TTL = 10 * 60 * 1000, RES_TTL = 30 * 1000;
+/* ── 快取：持股 10 分鐘、整份結果 5 秒 ── */
+const HOLD_TTL = 10 * 60 * 1000, RES_TTL = 5 * 1000; // 前端最快每 10 秒刷新；5 秒共用快取避免多人同時開時重複打報價源
 const _hold = new Map<string, { ts: number; date: string; rows: { id: string; raw: string; name: string; weight: number }[]; cash: number }>();
 const _res = new Map<string, { ts: number; data: LiveContributionResult }>();
 

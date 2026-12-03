@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { OVERSEAS_FUNDS } from '@/lib/overseasFunds';
 import type { LiveContributionResult, LiveStock } from '@/lib/liveContribution';
 
@@ -57,11 +57,14 @@ export default function LiveContributionTab() {
   const [res, setRes] = useState<LiveContributionResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState('');
-  const [auto, setAuto] = useState(true);
+  const [auto, setAuto] = useState(10); // 自動更新秒數，0＝關閉
+  const busy = useRef(false);
   const [market, setMarket] = useState('全部');
   const [sort, setSort] = useState<{ k: SortKey; asc: boolean }>({ k: 'contrib', asc: false });
 
   const load = useCallback(async (f: string) => {
+    if (busy.current) return; // 上一次還沒回來就不重複打
+    busy.current = true;
     setLoading(true); setErr('');
     try {
       const r = await fetch(`/api/live-contribution?fund=${encodeURIComponent(f)}`, { cache: 'no-store' });
@@ -70,14 +73,14 @@ export default function LiveContributionTab() {
       setRes(j);
     } catch (e) {
       setErr(e instanceof Error ? e.message : '讀取失敗');
-    } finally { setLoading(false); }
+    } finally { busy.current = false; setLoading(false); }
   }, []);
 
   // eslint-disable-next-line react-hooks/set-state-in-effect -- 換基金時抓一次資料（外部 API 同步）
   useEffect(() => { load(fund); }, [fund, load]);
   useEffect(() => {
     if (!auto) return;
-    const id = setInterval(() => { if (document.visibilityState === 'visible') load(fund); }, 60_000);
+    const id = setInterval(() => { if (document.visibilityState === 'visible') load(fund); }, auto * 1000);
     return () => clearInterval(id);
   }, [auto, fund, load]);
 
@@ -116,10 +119,15 @@ export default function LiveContributionTab() {
           style={{ padding: '4px 12px', border: `1px solid ${BORDER}`, borderRadius: 6, background: '#F5F3F0', cursor: 'pointer' }}>
           {loading ? '更新中…' : '立即更新'}
         </button>
-        <label style={{ fontSize: 13 }}>
-          <input type="checkbox" checked={auto} onChange={e => setAuto(e.target.checked)} /> 每 1 分鐘自動更新
+        <label style={{ fontSize: 13 }}>自動更新{' '}
+          <select value={auto} onChange={e => setAuto(Number(e.target.value))} style={{ padding: '3px 4px' }}>
+            <option value={10}>每 10 秒</option>
+            <option value={30}>每 30 秒</option>
+            <option value={60}>每 1 分鐘</option>
+            <option value={0}>關閉</option>
+          </select>
         </label>
-        {res && <span style={{ fontSize: 12, color: SUB }}>最後更新 {tw(res.asOf, false)}</span>}
+        {res && <span style={{ fontSize: 12, color: SUB }}>最後更新 {new Date(res.asOf).toLocaleTimeString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false })}</span>}
       </div>
 
       {err && <div style={{ color: UP, fontSize: 13 }}>讀取失敗：{err}</div>}
@@ -247,7 +255,7 @@ export default function LiveContributionTab() {
           <ul style={{ margin: '4px 0', paddingLeft: 18 }}>
             <li>對基金貢獻（百分點）＝ 權重 × 該股最新漲跌。例：權重 5%、今天漲 10% → 貢獻 +0.50。</li>
             <li>權重用最新一筆公布的持股（{res.holdingsDate}），也就是今天開盤前基金手上的部位。</li>
-            <li>台股用證交所即時報價；其他國家用 Yahoo 報價（可能延遲 15–20 分鐘）。每個市場用的是「最近一個交易時段」：美股在台灣白天顯示的是昨晚收盤。</li>
+            <li>台股用證交所即時報價（約 5 秒一筆）；美股用 Yahoo 即時報價；日、韓等其他市場 Yahoo 免費報價約延遲 15–20 分鐘。每個市場用的是「最近一個交易時段」：美股在台灣白天顯示的是昨晚收盤。</li>
             <li>匯率貢獻：外幣兌台幣今天的漲跌 × 該幣別的持股權重。台幣貶值時，海外持股換回台幣會變多，是正貢獻。</li>
             <li>估算漲跌 ≠ 市價漲跌，差距來自：ETF 市價的折溢價、經理人今天的換股、現金與期貨部位、各市場時間差、費用。</li>
           </ul>
