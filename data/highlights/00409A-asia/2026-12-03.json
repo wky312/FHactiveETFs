@@ -1,0 +1,449 @@
+{
+  "date": "2026-12-03",
+  "scanned_at": "2026-12-03T16:26:45+08:00",
+  "config_snapshot": {
+    "r1": {
+      "min_daily_pct": 3.0,
+      "top_n_holdings": 10
+    },
+    "r2": {
+      "overweight_multiple": 2.0,
+      "overweight_min_weight_pct": 1.0,
+      "min_daily_pct": 5.0,
+      "new_high_lookback_days": 60,
+      "exclusive_score_multiplier": 1.5
+    },
+    "r3": {
+      "lookback_trading_days": 20,
+      "min_qty_change_pct": 10.0,
+      "min_weight_pct": 0.5,
+      "tiers_pct": [
+        8,
+        15,
+        30
+      ]
+    },
+    "r4": {
+      "streak_days": [
+        3,
+        5,
+        10
+      ],
+      "rank_top_n": 3,
+      "new_high_cooldown_trading_days": 5,
+      "benchmark_ticker": null
+    },
+    "r5": {
+      "streak_days": [
+        5,
+        10,
+        20
+      ],
+      "aum_milestone_billion_twd": 50,
+      "single_day_min_billion_twd": 1.0,
+      "peer_group": "overseas"
+    },
+    "scoring": {
+      "r3_multiplier": 2.0,
+      "r4_streak_multiplier": 3.0,
+      "r4_rank_multiplier": 10.0,
+      "r4_new_high_score": 15.0,
+      "r5_streak_multiplier": 2.0,
+      "r5_milestone_score": 12.0,
+      "r5_single_day_first_score": 10.0
+    }
+  },
+  "sources": {
+    "own_holdings": "stale",
+    "attr_supabase": "ok",
+    "twse_mis": "ok",
+    "yahoo": "ok",
+    "site_peer_performance": "ok",
+    "site_cumulative_return": "ok",
+    "peer_redemption": "ok"
+  },
+  "skipped_rules": [],
+  "candidates": [
+    {
+      "id": "R3-2383-20261125-t30",
+      "rule": "R3",
+      "score": 73.92,
+      "selected": true,
+      "fact": "11/25 加碼的 台光電子 至今 +37.0%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/25 加碼台光電子，至今上漲 37.0%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "2383",
+        "event_date": "2026-11-25",
+        "direction": "add",
+        "qty_change_pct": 100.0,
+        "weight_pct": 1.356,
+        "return_since_pct": 36.96,
+        "tier": 30
+      }
+    },
+    {
+      "id": "R3-3037-20261127-t15",
+      "rule": "R3",
+      "score": 55.73,
+      "selected": true,
+      "fact": "11/27 加碼的 欣興電子 至今 +27.9%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/27 加碼欣興電子，至今上漲 27.9%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "3037",
+        "event_date": "2026-11-27",
+        "direction": "add",
+        "qty_change_pct": 100.0,
+        "weight_pct": 1.965,
+        "return_since_pct": 27.86,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-6787 JP-20261127-t15",
+      "rule": "R3",
+      "score": 50.51,
+      "selected": true,
+      "fact": "11/27 加碼的 名幸電子股份有限公司 至今 +25.3%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/27 加碼名幸電子股份有限公司，至今上漲 25.3%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "6787 JP",
+        "event_date": "2026-11-27",
+        "direction": "add",
+        "qty_change_pct": 100.0,
+        "weight_pct": 0.738,
+        "return_since_pct": 25.25,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-3017-20261125-t15",
+      "rule": "R3",
+      "score": 39.29,
+      "selected": true,
+      "fact": "11/25 加碼的 奇鋐科技 至今 +19.6%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/25 加碼奇鋐科技，至今上漲 19.6%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "3017",
+        "event_date": "2026-11-25",
+        "direction": "add",
+        "qty_change_pct": 100.0,
+        "weight_pct": 1.353,
+        "return_since_pct": 19.65,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R1-2383-2026-12-03",
+      "rule": "R1",
+      "score": 38.73,
+      "selected": true,
+      "fact": "台光電子今日 +9.93%，00409A 持股 3.9%、為海外主動 ETF 觀測群 9 檔中持有最重",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "今日 台光電子（2383）上漲約 9.93%。\n00409A 最近於 11/25 重新建倉，並於 11/27、11/30、12/1 加碼；截至 12/1 持有 97 張、占淨值 3.896%，報酬約 +26.3%。",
+      "data": {
+        "stockid": "2383",
+        "pct_change": 9.93,
+        "weight_pct": 3.9,
+        "is_heaviest_among_universe": true,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R2-2383-2026-12-03",
+      "rule": "R2",
+      "score": 38.73,
+      "selected": false,
+      "fact": "顯著超配持股 台光電子今日 +9.93%（00409A 權重 3.9%，其他海外主動 ETF 最高僅 0.19%）",
+      "angle": "顯著超配股發威：別人沒有的上漲",
+      "draft": "今日 台光電子（2383）上漲約 9.93%。\n00409A 最近於 11/25 重新建倉，並於 11/27、11/30、12/1 加碼；截至 12/1 持有 97 張、占淨值 3.896%，報酬約 +26.3%。",
+      "data": {
+        "stockid": "2383",
+        "pct_change": 9.93,
+        "weight_pct": 3.9,
+        "exclusive": false,
+        "new_high": false,
+        "others_max_weight": 0.19
+      }
+    },
+    {
+      "id": "R3-3026-20261105-t8",
+      "rule": "R3",
+      "score": 25.95,
+      "selected": false,
+      "fact": "11/5 減碼 禾伸堂企，其後回跌 13.0%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/5 提前減碼禾伸堂企，隨後該股回跌 13.0%，成功避開損失。",
+      "data": {
+        "stockid": "3026",
+        "event_date": "2026-11-05",
+        "direction": "trim",
+        "qty_change_pct": -100.0,
+        "weight_pct": 1.542,
+        "return_since_pct": -12.97,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R1-3037-2026-12-03",
+      "rule": "R1",
+      "score": 25.78,
+      "selected": false,
+      "fact": "欣興電子今日 +8.83%，00409A 持股 2.92%、為海外主動 ETF 觀測群 9 檔中持有最重",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "今日 欣興電子（3037）上漲約 8.83%。\n00409A 最近於 11/27 重新建倉，並於 11/30 加碼；截至 12/1 持有 386 張、占淨值 2.918%，報酬約 +25.2%。",
+      "data": {
+        "stockid": "3037",
+        "pct_change": 8.83,
+        "weight_pct": 2.92,
+        "is_heaviest_among_universe": true,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R3-4062 JP-20261201-t8",
+      "rule": "R3",
+      "score": 21.29,
+      "selected": false,
+      "fact": "12/1 加碼的 揖斐電有限公司 至今 +10.6%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 12/1 加碼揖斐電有限公司，至今上漲 10.6%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "4062 JP",
+        "event_date": "2026-12-01",
+        "direction": "add",
+        "qty_change_pct": 100.0,
+        "weight_pct": 0.825,
+        "return_since_pct": 10.65,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-8046-20261116-t8",
+      "rule": "R3",
+      "score": 21.14,
+      "selected": false,
+      "fact": "11/16 減碼 南亞電路，其後回跌 10.6%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/16 提前減碼南亞電路，隨後該股回跌 10.6%，成功避開損失。",
+      "data": {
+        "stockid": "8046",
+        "event_date": "2026-11-16",
+        "direction": "trim",
+        "qty_change_pct": -39.2,
+        "weight_pct": 4.235,
+        "return_since_pct": -10.57,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R1-3017-2026-12-03",
+      "rule": "R1",
+      "score": 20.9,
+      "selected": false,
+      "fact": "奇鋐科技今日 +7.6%，00409A 持股 2.75%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "今日 奇鋐科技（3017）上漲約 7.6%。\n00409A 最近於 11/25 重新建倉，並於 11/27、12/1 加碼；截至 12/1 持有 98 張、占淨值 2.751%，報酬約 +13.0%。",
+      "data": {
+        "stockid": "3017",
+        "pct_change": 7.6,
+        "weight_pct": 2.75,
+        "is_heaviest_among_universe": false,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R4-rank-mtd2-2026-12-03",
+      "rule": "R4",
+      "score": 20.0,
+      "selected": false,
+      "fact": "00409A MTD 報酬在同業觀測群排名第 2（11 檔）",
+      "angle": "績效里程碑：排名領先",
+      "draft": "00409A MTD 績效衝上同業觀測群第 2 名，主動管理實力發酵。",
+      "data": {
+        "kind": "mtd",
+        "rank": 2,
+        "universe_size": 11,
+        "pct": 7.320644216691069
+      }
+    },
+    {
+      "id": "R3-6857 JP-20261124-t8",
+      "rule": "R3",
+      "score": 17.64,
+      "selected": false,
+      "fact": "11/24 加碼的 愛德萬測試 至今 +8.8%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/24 加碼愛德萬測試，至今上漲 8.8%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "6857 JP",
+        "event_date": "2026-11-24",
+        "direction": "add",
+        "qty_change_pct": 100.0,
+        "weight_pct": 1.954,
+        "return_since_pct": 8.82,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-2454-20261123-t8",
+      "rule": "R3",
+      "score": 16.82,
+      "selected": false,
+      "fact": "11/23 加碼的 聯發科技 至今 +8.4%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/23 加碼聯發科技，至今上漲 8.4%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "2454",
+        "event_date": "2026-11-23",
+        "direction": "add",
+        "qty_change_pct": 100.0,
+        "weight_pct": 3.779,
+        "return_since_pct": 8.41,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R1-4004 JP-2026-12-03",
+      "rule": "R1",
+      "score": 14.23,
+      "selected": false,
+      "fact": "Resonac控股公司今日 +10.78%，00409A 持股 1.32%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "今日 Resonac控股公司（4004）上漲約 10.78%。\n00409A 自 11/24 首次買進；截至 12/1 持有 47 張、占淨值 1.32%，報酬約 +26.0%。",
+      "data": {
+        "stockid": "4004 JP",
+        "pct_change": 10.78,
+        "weight_pct": 1.32,
+        "is_heaviest_among_universe": false,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R1-6787 JP-2026-12-03",
+      "rule": "R1",
+      "score": 13.92,
+      "selected": false,
+      "fact": "名幸電子股份有限公司今日 +10.71%，00409A 持股 1.3%、為海外主動 ETF 觀測群 9 檔中持有最重",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "今日 名幸電子股份有限公司（6787）上漲約 10.71%。\n00409A 最近於 11/27 重新建倉，並於 11/30 加碼；截至 12/1 持有 60 張、占淨值 1.299%，報酬約 +25.3%。",
+      "data": {
+        "stockid": "6787 JP",
+        "pct_change": 10.71,
+        "weight_pct": 1.3,
+        "is_heaviest_among_universe": true,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R1-6857 JP-2026-12-03",
+      "rule": "R1",
+      "score": 12.08,
+      "selected": false,
+      "fact": "愛德萬測試今日 +6.53%，00409A 持股 1.85%、為海外主動 ETF 觀測群 9 檔中持有最重",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "今日 愛德萬測試（6857）上漲約 6.53%。\n00409A 最近於 11/24 重新建倉；截至 12/1 持有 33 張、占淨值 1.846%，報酬約 +10.4%。",
+      "data": {
+        "stockid": "6857 JP",
+        "pct_change": 6.53,
+        "weight_pct": 1.85,
+        "is_heaviest_among_universe": true,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R2-3653-2026-12-03",
+      "rule": "R2",
+      "score": 9.3,
+      "selected": false,
+      "fact": "獨門持股 健策精密今日 +5.04%（00409A 權重 1.23%，其他海外主動 ETF 皆未持有）",
+      "angle": "獨門股發威：別人沒有的上漲",
+      "draft": "今日 健策精密（3653）上漲約 5.04%。\n00409A 最近於 12/1 重新建倉；截至 12/1 持有 24 張、占淨值 1.232%，報酬約 +0.1%。",
+      "data": {
+        "stockid": "3653",
+        "pct_change": 5.04,
+        "weight_pct": 1.23,
+        "exclusive": true,
+        "new_high": false,
+        "others_max_weight": null
+      }
+    },
+    {
+      "id": "R2-4062 JP-2026-12-03",
+      "rule": "R2",
+      "score": 9.09,
+      "selected": false,
+      "fact": "獨門持股 揖斐電有限公司今日 +7.39%（00409A 權重 0.82%，其他海外主動 ETF 皆未持有）",
+      "angle": "獨門股發威：別人沒有的上漲",
+      "draft": "今日 揖斐電有限公司（4062）上漲約 7.39%。\n00409A 最近於 12/1 重新建倉；截至 12/1 持有 70 張、占淨值 0.825%，報酬約 +11.9%。",
+      "data": {
+        "stockid": "4062 JP",
+        "pct_change": 7.39,
+        "weight_pct": 0.82,
+        "exclusive": true,
+        "new_high": false,
+        "others_max_weight": null
+      }
+    },
+    {
+      "id": "R1-3653-2026-12-03",
+      "rule": "R1",
+      "score": 6.2,
+      "selected": false,
+      "fact": "健策精密今日 +5.04%，00409A 持股 1.23%、為海外主動 ETF 觀測群 9 檔中持有最重",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "今日 健策精密（3653）上漲約 5.04%。\n00409A 最近於 12/1 重新建倉；截至 12/1 持有 24 張、占淨值 1.232%，報酬約 +0.1%。",
+      "data": {
+        "stockid": "3653",
+        "pct_change": 5.04,
+        "weight_pct": 1.23,
+        "is_heaviest_among_universe": true,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R1-3711-2026-12-03",
+      "rule": "R1",
+      "score": 4.35,
+      "selected": false,
+      "fact": "日月光投今日 +4.26%，00409A 持股 1.02%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "今日 日月光投（3711）上漲約 4.26%。\n00409A 自 10/28 首次買進，並於 11/2、11/9、11/18 加碼；截至 12/1 持有 185 張、占淨值 1.022%，報酬約 -3.3%。",
+      "data": {
+        "stockid": "3711",
+        "pct_change": 4.26,
+        "weight_pct": 1.02,
+        "is_heaviest_among_universe": false,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R1-2368-2026-12-03",
+      "rule": "R1",
+      "score": 3.66,
+      "selected": false,
+      "fact": "金像電子今日 +4.02%，00409A 持股 0.91%、為海外主動 ETF 觀測群 9 檔中持有最重",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "今日 金像電子（2368）上漲約 4.02%。\n00409A 自 11/27 首次買進；截至 12/1 持有 95 張、占淨值 0.909%，報酬約 +0.5%。",
+      "data": {
+        "stockid": "2368",
+        "pct_change": 4.02,
+        "weight_pct": 0.91,
+        "is_heaviest_among_universe": true,
+        "universe_size": 9
+      }
+    }
+  ],
+  "push": {
+    "attempted": true,
+    "sent": true,
+    "reason": null,
+    "message_chars": 608,
+    "line_status": 200,
+    "candidate_count": 22,
+    "selected_count": 5
+  }
+}
