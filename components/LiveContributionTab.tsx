@@ -73,7 +73,7 @@ function Flash({ v, d = 2, children }: { v: number | null | undefined; d?: numbe
 
 type SortKey = 'contrib' | 'chg' | 'weight';
 
-export default function LiveContributionTab() {
+function SingleView() {
   const [fund, setFund] = useState('00409A');
   const [res, setRes] = useState<LiveContributionResult | null>(null);
   const [loading, setLoading] = useState(false);
@@ -131,7 +131,6 @@ export default function LiveContributionTab() {
 
   return (
     <div style={{ color: TEXT, display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <style>{FLASH_CSS}</style>
       {/* 控制列 */}
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', fontSize: 14 }}>
         <label>基金{' '}
@@ -363,6 +362,278 @@ export default function LiveContributionTab() {
           </ul>
         </details>
       </>)}
+    </div>
+  );
+}
+
+/* ───────────── 外層：單檔分析／競品比較 切換 ───────────── */
+export default function LiveContributionTab() {
+  const [mode, setMode] = useState<'single' | 'compare'>('single');
+  const btn = (k: 'single' | 'compare', label: string) => (
+    <button onClick={() => setMode(k)}
+      style={{ padding: '6px 16px', fontSize: 14, cursor: 'pointer', border: `1px solid ${mode === k ? TEXT : BORDER}`,
+        background: mode === k ? TEXT : CARD, color: mode === k ? '#fff' : TEXT, fontWeight: 600,
+        borderRadius: k === 'single' ? '6px 0 0 6px' : '0 6px 6px 0' }}>{label}</button>
+  );
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <style>{FLASH_CSS}</style>
+      <div style={{ display: 'flex' }}>{btn('single', '單檔分析')}{btn('compare', '競品比較')}</div>
+      {mode === 'single' ? <SingleView /> : <PeerCompare />}
+    </div>
+  );
+}
+
+/* ───────────── 競品比較 ─────────────
+   每檔各打一次 /api/live-contribution（伺服器 5 秒快取），同一檔股票在各基金用同一個報價，
+   所以「差異」只來自持股與權重不同：基準貢獻 − 對手貢獻 ＝ 權重差 × 該股台幣漲跌。 */
+const DEFAULT_PEERS = ['00409A', '00988A', '00411A', '00990A'];
+type Diff = { key: string; label: string; sub?: string; bw: number; rw: number; bc: number; rc: number; d: number; ret?: number | null; tag?: string };
+
+function DiffTable({ title, list, showRet, base, rival }: { title: string; list: Diff[]; showRet?: boolean; base: string; rival: string }) {
+  const mx = Math.max(0.0001, ...list.map(x => Math.abs(x.d)));
+  return (
+    <div style={{ overflowX: 'auto' }}>
+      <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: 680 }}>
+        <thead><tr>
+          <th style={{ ...th, textAlign: 'left' }}>{title}</th>
+          {showRet && <th style={th}>漲跌<div style={{ fontSize: 10, fontWeight: 400 }}>換台幣</div></th>}
+          <th style={th}>{base} 權重</th><th style={th}>{rival} 權重</th>
+          <th style={th}>{base} 貢獻</th><th style={th}>{rival} 貢獻</th>
+          <th style={th}>差距<div style={{ fontSize: 10, fontWeight: 400 }}>{base} − {rival}</div></th><th style={th}></th>
+        </tr></thead>
+        <tbody>
+          {list.map(x => (
+            <tr key={x.key}>
+              <td style={{ ...td, textAlign: 'left', fontFamily: 'inherit' }}>
+                {x.label}{x.sub && <span style={{ color: SUB, fontSize: 11 }}> {x.sub}</span>}
+                {x.tag && <div style={{ color: SUB, fontSize: 11 }}>{x.tag}</div>}
+              </td>
+              {showRet && <td style={{ ...td, color: col(x.ret) }}><Flash v={x.ret}>{pct(x.ret)}</Flash></td>}
+              <td style={td}>{x.bw ? `${x.bw.toFixed(2)}%` : '—'}</td>
+              <td style={td}>{x.rw ? `${x.rw.toFixed(2)}%` : '—'}</td>
+              <td style={{ ...td, color: col(x.bc) }}><Flash v={x.bc}>{x.bw ? pt(x.bc) : '—'}</Flash></td>
+              <td style={{ ...td, color: col(x.rc) }}><Flash v={x.rc}>{x.rw ? pt(x.rc) : '—'}</Flash></td>
+              <td style={{ ...td, color: col(x.d), fontWeight: 700 }}><Flash v={x.d}>{pt(x.d)}</Flash></td>
+              <td style={td}><Bar v={x.d} max={mx} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/* 各投信持股表的公司名寫法不一（例：'ADVANCED MICRO DEVICES.amd us(超微半導體公司)'、
+   'CLOUDFLARE INC - CLASS A'）：括號內有中文就用括號內的；跨基金挑一個含中文的名字優先。 */
+const CJK = /[\u4e00-\u9fff]/;
+function cleanName(n: string): string {
+  const paren = n.match(/[(（]([^()（）]*[\u4e00-\u9fff][^()（）]*)[)）]/);
+  if (paren) return paren[1].replace(/公司$/, '').trim();
+  return shortName(n.replace(/\s*-?\s*(CLASS|CL)\s*[A-Z]\b.*$/i, '').replace(/\.[a-z]+\s+[a-z]{2}\b.*$/, '').trim());
+}
+
+function PeerCompare() {
+  const [sel, setSel] = useState<string[]>(DEFAULT_PEERS);
+  const [data, setData] = useState<Record<string, LiveContributionResult | { error: string }>>({});
+  const [loading, setLoading] = useState(false);
+  const [auto, setAuto] = useState(10);
+  const [base, setBase] = useState('00409A');
+  const [rival, setRival] = useState('00988A');
+  const [asOf, setAsOf] = useState('');
+  const busy = useRef(false);
+
+  const load = useCallback(async (funds: string[]) => {
+    if (busy.current || !funds.length) return;
+    busy.current = true; setLoading(true);
+    try {
+      const out = await Promise.all(funds.map(async f => {
+        try {
+          const r = await fetch(`/api/live-contribution?fund=${encodeURIComponent(f)}`, { cache: 'no-store' });
+          const j = await r.json();
+          return [f, !r.ok || j.error ? { error: j.error || `HTTP ${r.status}` } : j] as const;
+        } catch (e) { return [f, { error: e instanceof Error ? e.message : '讀取失敗' }] as const; }
+      }));
+      setData(prev => ({ ...prev, ...Object.fromEntries(out) }));
+      setAsOf(new Date().toLocaleTimeString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false }));
+    } finally { busy.current = false; setLoading(false); }
+  }, []);
+
+  useEffect(() => { load(sel); }, [sel, load]);
+  useEffect(() => {
+    if (!auto) return;
+    const id = setInterval(() => { if (document.visibilityState === 'visible') load(sel); }, auto * 1000);
+    return () => clearInterval(id);
+  }, [auto, sel, load]);
+
+  const ok = (f: string) => { const d = data[f]; return d && !('error' in d) ? d : null; };
+  const rows = sel.map(f => ({ f, r: ok(f), err: data[f] && 'error' in data[f] ? (data[f] as { error: string }).error : '' }));
+  const sorted = [...rows].sort((a, b) => (b.r?.stockTotal ?? -1e9) - (a.r?.stockTotal ?? -1e9));
+  const countries = useMemo(() => {
+    const w = new Map<string, number>();
+    for (const { r } of rows) for (const m of r?.markets ?? []) w.set(m.country, (w.get(m.country) ?? 0) + m.weight);
+    return [...w.entries()].sort((a, b) => b[1] - a[1]).map(([c]) => c);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, sel]);
+  const nameOf = (f: string) => OVERSEAS_FUNDS.find(x => x.ticker === f)?.name ?? '';
+  const toggle = (f: string) => setSel(p => (p.includes(f) ? p.filter(x => x !== f) : [...p, f]));
+  const B = ok(base), R = ok(rival);
+  const nameMap = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const f of sel) {
+      const d = data[f];
+      if (!d || 'error' in d) continue;
+      for (const st of d.stocks) {
+        const n = cleanName(st.name || st.raw);
+        const cur = m.get(st.id);
+        if (!cur || (!CJK.test(cur) && CJK.test(n))) m.set(st.id, n);
+      }
+    }
+    return m;
+  }, [data, sel]);
+  const nmOf = (st: LiveStock) => nameMap.get(st.id) || st.raw;
+
+  // 差異拆解
+  const diff = useMemo(() => {
+    if (!B || !R) return null;
+    const mk = (getKey: (s: LiveStock) => string) => {
+      const m = new Map<string, Diff>();
+      const add = (s: LiveStock, side: 'b' | 'r') => {
+        const k = getKey(s);
+        const e = m.get(k) ?? { key: k, label: k, bw: 0, rw: 0, bc: 0, rc: 0, d: 0 };
+        if (side === 'b') { e.bw += s.weight; e.bc += s.contrib; } else { e.rw += s.weight; e.rc += s.contrib; }
+        m.set(k, e);
+      };
+      B.stocks.forEach(s => add(s, 'b')); R.stocks.forEach(s => add(s, 'r'));
+      return [...m.values()].map(e => ({ ...e, d: e.bc - e.rc }));
+    };
+    const byMarket = mk(s => s.country).sort((a, b) => b.d - a.d);
+    const bySector = mk(s => s.sector).filter(e => Math.abs(e.d) >= 0.005).sort((a, b) => b.d - a.d);
+    const info = new Map<string, LiveStock>();
+    [...R.stocks, ...B.stocks].forEach(s => info.set(s.id, s));
+    const byStock = mk(s => s.id).map(e => {
+      const s = info.get(e.key)!;
+      const tag = e.rw === 0 ? `只有 ${base} 有` : e.bw === 0 ? `只有 ${rival} 有` : e.bw > e.rw ? `${base} 權重較高` : `${rival} 權重較高`;
+      return { ...e, label: nmOf(s), sub: `${s.raw} · ${s.country}`, ret: s.retTwd, tag };
+    });
+    return {
+      total: B.stockTotal - R.stockTotal, byMarket, bySector,
+      win: byStock.filter(x => x.d > 0.0005).sort((a, b) => b.d - a.d).slice(0, 10),
+      lose: byStock.filter(x => x.d < -0.0005).sort((a, b) => a.d - b.d).slice(0, 10),
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [B, R, base, rival, nameMap]);
+
+  const top3 = (r: LiveContributionResult, up: boolean) =>
+    (up ? r.stocks.filter(s => s.contrib > 0) : [...r.stocks].filter(s => s.contrib < 0).sort((a, b) => a.contrib - b.contrib))
+      .slice(0, 3).map(s => `${nmOf(s)} ${pt(s.contrib)}`).join('、') || '—';
+
+  return (
+    <div style={{ color: TEXT, display: 'flex', flexDirection: 'column', gap: 16 }}>
+      {/* 控制列 */}
+      <div style={{ display: 'flex', gap: '6px 14px', alignItems: 'center', flexWrap: 'wrap', fontSize: 13 }}>
+        <span style={{ fontWeight: 600 }}>比較哪些：</span>
+        {OVERSEAS_FUNDS.map(f => (
+          <label key={f.ticker} style={{ whiteSpace: 'nowrap', cursor: 'pointer' }}>
+            <input type="checkbox" checked={sel.includes(f.ticker)} onChange={() => toggle(f.ticker)} /> {f.ticker} {f.name.replace(/^主動/, '')}
+          </label>
+        ))}
+      </div>
+      <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', fontSize: 14 }}>
+        <button onClick={() => load(sel)} disabled={loading}
+          style={{ padding: '4px 12px', border: `1px solid ${BORDER}`, borderRadius: 6, background: '#F5F3F0', cursor: 'pointer' }}>
+          {loading ? '更新中…' : '立即更新'}
+        </button>
+        <label style={{ fontSize: 13 }}>自動更新{' '}
+          <select value={auto} onChange={e => setAuto(Number(e.target.value))} style={{ padding: '3px 4px' }}>
+            <option value={10}>每 10 秒</option><option value={30}>每 30 秒</option>
+            <option value={60}>每 1 分鐘</option><option value={0}>關閉</option>
+          </select>
+        </label>
+        {asOf && <span style={{ fontSize: 12, color: SUB }}>最後更新 {asOf}</span>}
+        {loading && !asOf && <span style={{ fontSize: 12, color: SUB }}>第一次抓多檔基金的持股與報價，約需 20–60 秒…</span>}
+      </div>
+
+      {/* ① 總表 */}
+      <div>
+        <div style={{ fontWeight: 700, marginBottom: 4 }}>① 今天誰漲得多？</div>
+        <div style={{ fontSize: 12, color: SUB, marginBottom: 6 }}>依「持股估算漲跌（含匯率）」由高到低排。各市場欄位是該市場對基金的貢獻（百分點）。預估淨值只有復華的 ETF 有。</div>
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: 900 }}>
+            <thead><tr>
+              <th style={{ ...th, textAlign: 'left' }}>基金</th><th style={th}>市價漲跌</th><th style={th}>預估淨值漲跌</th>
+              <th style={th}>持股估算<div style={{ fontSize: 10, fontWeight: 400 }}>含匯率</div></th><th style={th}>其中匯率</th>
+              {countries.map(c => <th key={c} style={th}>{c}</th>)}
+              <th style={{ ...th, textAlign: 'left' }}>主要推升</th><th style={{ ...th, textAlign: 'left' }}>主要拖累</th>
+            </tr></thead>
+            <tbody>
+              {sorted.map(({ f, r, err }) => (
+                <tr key={f} style={{ background: f === base ? '#FFF6E5' : undefined }}>
+                  <td style={{ ...td, textAlign: 'left', fontFamily: 'inherit' }}>
+                    <b>{f}</b> <span style={{ color: SUB, fontSize: 12 }}>{nameOf(f).replace(/^主動/, '')}</span>
+                    {r && <div style={{ color: SUB, fontSize: 11 }}>持股 {r.holdingsDate}</div>}
+                    {err && <div style={{ color: UP, fontSize: 11, whiteSpace: 'normal' }}>讀取失敗：{err}</div>}
+                    {!r && !err && <div style={{ color: SUB, fontSize: 11 }}>讀取中…</div>}
+                  </td>
+                  <td style={{ ...td, color: col(r?.etf?.chg) }}><Flash v={r?.etf?.chg}>{pct(r?.etf?.chg)}</Flash></td>
+                  <td style={{ ...td, color: col(r?.nav?.navChgPct) }}>{r?.nav ? <Flash v={r.nav.navChgPct}>{pct(r.nav.navChgPct)}</Flash> : '—'}</td>
+                  <td style={{ ...td, color: col(r?.stockTotal), fontWeight: 700, fontSize: 15 }}>{r ? <Flash v={r.stockTotal}>{pct(r.stockTotal)}</Flash> : '—'}</td>
+                  <td style={{ ...td, color: col(r?.fxTotal) }}>{r ? pt(r.fxTotal) : '—'}</td>
+                  {countries.map(c => {
+                    const m = r?.markets.find(x => x.country === c);
+                    return <td key={c} style={{ ...td, color: col(m?.contrib) }}>
+                      {m ? <><Flash v={m.contrib}>{pt(m.contrib)}</Flash><div style={{ color: SUB, fontSize: 10 }}>權重 {m.weight.toFixed(0)}%</div></> : '—'}
+                    </td>;
+                  })}
+                  <td style={{ ...td, textAlign: 'left', fontFamily: 'inherit', fontSize: 12, whiteSpace: 'normal', minWidth: 160, color: UP }}>{r ? top3(r, true) : ''}</td>
+                  <td style={{ ...td, textAlign: 'left', fontFamily: 'inherit', fontSize: 12, whiteSpace: 'normal', minWidth: 160, color: DOWN }}>{r ? top3(r, false) : ''}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* ② 差異拆解 */}
+      <div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
+          <span style={{ fontWeight: 700 }}>② 兩檔差在哪裡？</span>
+          <select value={base} onChange={e => setBase(e.target.value)} style={{ padding: '3px 4px' }}>
+            {sel.map(f => <option key={f} value={f}>{f} {nameOf(f)}</option>)}
+          </select>
+          <span>vs</span>
+          <select value={rival} onChange={e => setRival(e.target.value)} style={{ padding: '3px 4px' }}>
+            {sel.map(f => <option key={f} value={f}>{f} {nameOf(f)}</option>)}
+          </select>
+        </div>
+        {B && R && B.holdingsDate !== R.holdingsDate && (
+          <div style={{ fontSize: 12, color: '#9A6700', marginBottom: 4 }}>注意：{base} 用 {B.holdingsDate} 的持股、{rival} 用 {R.holdingsDate} 的持股（各家公布時間不同），差距有一部分可能來自持股日期不同。</div>
+        )}
+        <div style={{ fontSize: 12, color: SUB, marginBottom: 8 }}>同一檔股票兩邊用同一個價格，所以差距只來自「有沒有買、買多少」：差距 ＝ 兩邊貢獻相減。正的（紅）代表 {base} 因此贏，負的（綠）代表因此輸。</div>
+        {base === rival ? <div style={{ fontSize: 13, color: SUB }}>請選兩檔不同的基金。</div>
+          : !diff ? <div style={{ fontSize: 13, color: SUB }}>{!sel.includes(base) || !sel.includes(rival) ? '請在上方勾選這兩檔。' : '讀取中…'}</div>
+          : (<div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div style={{ fontSize: 15, background: '#FAF8F6', border: `1px solid ${BORDER}`, borderRadius: 8, padding: '8px 12px', lineHeight: 1.8 }}>
+              持股估算：{base} <b style={{ color: col(B!.stockTotal) }}><Flash v={B!.stockTotal}>{pct(B!.stockTotal)}</Flash></b>
+              {'　'}{rival} <b style={{ color: col(R!.stockTotal) }}><Flash v={R!.stockTotal}>{pct(R!.stockTotal)}</Flash></b>
+              {'　→　'}{base} {diff.total >= 0 ? '領先' : '落後'} <b style={{ color: col(diff.total), fontSize: 18 }}><Flash v={diff.total}>{pt(Math.abs(diff.total))}</Flash></b> 個百分點
+              <div style={{ fontSize: 13 }}>
+                <b style={{ color: UP }}>贏最多在：</b>{diff.win.slice(0, 3).map(x => `${x.label} ${pt(x.d)}`).join('、') || '—'}
+                {'　'}<b style={{ color: DOWN }}>輸最多在：</b>{diff.lose.slice(0, 3).map(x => `${x.label} ${pt(x.d)}`).join('、') || '—'}
+              </div>
+            </div>
+            <DiffTable title="市場" list={diff.byMarket} base={base} rival={rival} />
+            <DiffTable title="產業（只列差距 ≥ 0.01）" list={diff.bySector} base={base} rival={rival} />
+            <div>
+              <div style={{ fontWeight: 600, color: UP, margin: '4px 0' }}>{base} 贏在這些股票（前 10）</div>
+              <DiffTable title="股票" list={diff.win} showRet base={base} rival={rival} />
+            </div>
+            <div>
+              <div style={{ fontWeight: 600, color: DOWN, margin: '4px 0' }}>{base} 輸在這些股票（前 10）</div>
+              <DiffTable title="股票" list={diff.lose} showRet base={base} rival={rival} />
+            </div>
+          </div>)}
+      </div>
     </div>
   );
 }
