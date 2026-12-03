@@ -1,0 +1,282 @@
+/**
+ * 「即時漲跌貢獻」—— 海外主動式ETF（預設 00409A）此刻是哪些持股在推升／拖累。
+ *
+ *   個股貢獻（百分點）= 權重% × 該股最新一個交易時段的漲跌% / 100
+ *   匯率貢獻（百分點）= 權重% × 該幣別兌台幣今日漲跌% / 100（台股部位為 0）
+ *
+ * - 權重：最新一筆持股快照（＝今天開盤前基金手上的部位），持股來源沿用 buildOverseasDayMap。
+ * - 報價：台股用證交所 MIS 即時（Yahoo 台股延遲 15–20 分鐘）；其餘市場用 Yahoo quote，
+ *   取 regularMarketPrice vs regularMarketPreviousClose。各市場時段不同——美股是「昨晚收盤」，
+ *   亞洲盤中則是「此刻」，所以前端會把每個市場的報價時間/狀態都標出來。
+ * - 只是估算：沒有計入現金、期貨、盤中換股、費用與 ETF 市價的折溢價。
+ *
+ * 與 lib/marketImpact.ts（收盤影響）的差別：那支只看「單一市場、已定案的收盤」並寫入持久快取；
+ * 本模組是全部市場、跟著即時報價走，只做 30 秒記憶體快取。
+ */
+import { OVERSEAS_FUNDS } from './overseasFunds';
+import { buildOverseasDayMap, isCashLike, canonOf } from './overseasAttribution';
+import { resolveYfTicker, stockidToYfTicker, getSuffixCountry, TW_BARE_CODE } from './exchangeMap';
+import { currencyForStockid } from './fx';
+import { fetchTwseLive } from './twseLive';
+import { yf } from './marketCalendar/sources/yahoo';
+import { BUILTIN_GROUPS_OVERSEAS } from './sectorGroupsOverseas';
+import { canonicalCode } from './sectorExposure';
+import { PEER_GROUPS } from './peerGroups';
+
+export interface LiveStock {
+  id: string;          // 統一代號（Yahoo 代號大寫）
+  raw: string;         // 持股表原始代號
+  name: string;
+  country: string;
+  sector: string;
+  ccy: string;
+  weight: number;      // %
+  price: number | null;
+  prevClose: number | null;
+  chg: number | null;  // 當地幣別漲跌 %
+  fxChg: number;       // 幣別兌台幣漲跌 %
+  contrib: number;     // 個股貢獻（百分點，不含匯率）
+  fxContrib: number;   // 匯率貢獻（百分點）
+  time: string | null; // 報價時間 ISO
+  state: 'open' | 'closed';
+  source: 'MIS' | 'Yahoo' | null;
+}
+export interface LiveMarket {
+  country: string; weight: number; contrib: number; fxContrib: number;
+  avgChg: number | null; state: 'open' | 'closed' | 'mixed'; time: string | null; count: number;
+}
+export interface LiveSector { sector: string; weight: number; contrib: number }
+export interface LiveContributionResult {
+  fund: string; fundName: string; holdingsDate: string; asOf: string;
+  etf: { price: number; prevClose: number; chg: number; time: string | null; source: string } | null;
+  stockTotal: number; fxTotal: number; pricedWeight: number; cashWeight: number;
+  markets: LiveMarket[]; sectors: LiveSector[]; stocks: LiveStock[]; unpriced: string[];
+}
+
+/* ── 國家（依掛牌市場）── */
+const COUNTRY_ZH: Record<string, string> = {
+  'United States': '美國', 'Taiwan': '台灣', 'Japan': '日本', 'South Korea': '韓國', 'Hong Kong': '香港',
+  'China': '中國', 'Germany': '德國', 'France': '法國', 'United Kingdom': '英國', 'Netherlands': '荷蘭',
+  'Switzerland': '瑞士', 'Canada': '加拿大', 'Australia': '澳洲', 'Spain': '西班牙', 'Italy': '義大利',
+  'Denmark': '丹麥', 'Norway': '挪威', 'Sweden': '瑞典', 'Singapore': '新加坡', 'India': '印度',
+  'Brazil': '巴西', 'Belgium': '比利時', 'Finland': '芬蘭', 'Austria': '奧地利',
+};
+function countryOf(raw: string): string {
+  const { suffix } = stockidToYfTicker(raw);
+  if (suffix) { const c = getSuffixCountry(suffix); return COUNTRY_ZH[c] ?? c; }
+  if (TW_BARE_CODE.test(raw.toUpperCase())) return '台灣';
+  if (/^[A-Za-z][A-Za-z.\-]{0,5}$/.test(raw)) return '美國';
+  return '其他';
+}
+
+/* ── 產業：內建海外族群優先，查不到再問 Yahoo assetProfile（永久記憶體快取）── */
+const groupOfCode = new Map<string, string>();
+for (const g of BUILTIN_GROUPS_OVERSEAS) for (const c of g.codes) {
+  const k = canonicalCode(c).toUpperCase();
+  if (!groupOfCode.has(k)) groupOfCode.set(k, g.name.replace(/\s*[(（].*$/, '').trim());
+}
+const YAHOO_SECTOR_ZH: Record<string, string> = {
+  'Technology': '其他科技', 'Communication Services': '通訊與媒體', 'Consumer Cyclical': '非必需消費',
+  'Consumer Defensive': '必需消費', 'Healthcare': '醫療保健', 'Financial Services': '金融',
+  'Industrials': '工業', 'Energy': '能源', 'Basic Materials': '原物料', 'Real Estate': '不動產',
+  'Utilities': '公用事業',
+};
+const _sectorCache = new Map<string, string>();
+async function sectorOf(raw: string): Promise<string> {
+  const code = canonicalCode(stockidToYfTicker(raw).ticker || raw).toUpperCase();
+  const builtin = groupOfCode.get(code) ?? groupOfCode.get(raw.split(/\s+/)[0].toUpperCase());
+  if (builtin) return builtin;
+  const hit = _sectorCache.get(raw);
+  if (hit) return hit;
+  let out = '其他／未分類';
+  const { yfTicker, fallback } = resolveYfTicker(raw, false);
+  for (const sym of [yfTicker, fallback].filter(Boolean) as string[]) {
+    try {
+      const q = await yf.quoteSummary(sym, { modules: ['assetProfile'] }, { validateResult: false });
+      const sec: string | undefined = q?.assetProfile?.sector;
+      if (sec) { out = YAHOO_SECTOR_ZH[sec] ?? sec; break; }
+    } catch { /* 換下一個代號 */ }
+  }
+  _sectorCache.set(raw, out);
+  return out;
+}
+
+/* ── Yahoo 批次報價 ── */
+interface Q { price: number; prevClose: number; time: string | null; state: 'open' | 'closed'; name?: string }
+function toIso(t: unknown): string | null {
+  if (t instanceof Date) return t.toISOString();
+  if (typeof t === 'number') return new Date(t < 1e12 ? t * 1000 : t).toISOString();
+  if (typeof t === 'string') { const d = new Date(t); return Number.isNaN(d.getTime()) ? null : d.toISOString(); }
+  return null;
+}
+async function yahooQuotes(symbols: string[]): Promise<Map<string, Q>> {
+  const out = new Map<string, Q>();
+  const uniq = [...new Set(symbols)];
+  for (let i = 0; i < uniq.length; i += 40) {
+    const chunk = uniq.slice(i, i + 40);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const res: any = await yf.quote(chunk, {}, { validateResult: false }).catch(() => null);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const arr: any[] = Array.isArray(res) ? res : res ? [res] : [];
+    for (const q of arr) {
+      const p = Number(q?.regularMarketPrice), pc = Number(q?.regularMarketPreviousClose);
+      if (!q?.symbol || !(p > 0) || !(pc > 0)) continue;
+      out.set(String(q.symbol).toUpperCase(), {
+        price: p, prevClose: pc, time: toIso(q.regularMarketTime),
+        state: q.marketState === 'REGULAR' ? 'open' : 'closed',
+        name: q.shortName || q.longName,
+      });
+    }
+  }
+  return out;
+}
+
+/** 台股 MIS 報價時間在 13:30 前且是今天 → 盤中 */
+function twState(dateIso: string | null): 'open' | 'closed' {
+  const now = new Date();
+  const today = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Taipei' });
+  const hhmm = now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Taipei', hour12: false, hour: '2-digit', minute: '2-digit' });
+  return dateIso === today && hhmm >= '09:00' && hhmm < '13:35' ? 'open' : 'closed';
+}
+
+/* ── 快取：持股 10 分鐘、整份結果 30 秒 ── */
+const HOLD_TTL = 10 * 60 * 1000, RES_TTL = 30 * 1000;
+const _hold = new Map<string, { ts: number; date: string; rows: { id: string; raw: string; name: string; weight: number }[]; cash: number }>();
+const _res = new Map<string, { ts: number; data: LiveContributionResult }>();
+
+export function listLiveFunds() {
+  return OVERSEAS_FUNDS.map(f => ({ ticker: f.ticker, name: f.name }));
+}
+
+async function latestHoldings(ticker: string) {
+  const hit = _hold.get(ticker);
+  if (hit && Date.now() - hit.ts < HOLD_TTL) return hit;
+  const cfg = OVERSEAS_FUNDS.find(f => f.ticker === ticker)!;
+  const dayMap = await buildOverseasDayMap(cfg);
+  const dates = [...dayMap.keys()].filter(d => (dayMap.get(d) ?? []).length > 0).sort();
+  const date = dates[dates.length - 1];
+  if (!date) throw new Error('查無持股資料');
+  const agg = new Map<string, { id: string; raw: string; name: string; weight: number }>();
+  let cash = 0;
+  for (const h of dayMap.get(date)!) {
+    const w = Number(h.prate_addaccint) || 0;
+    if (isCashLike(h.stockid, h.stockname, h.ftype)) { cash += w; continue; }
+    const id = canonOf(h.stockid);
+    const cur = agg.get(id);
+    if (cur) cur.weight += w;
+    else agg.set(id, { id, raw: h.stockid.trim(), name: h.stockname?.trim() ?? '', weight: w });
+  }
+  const entry = { ts: Date.now(), date, rows: [...agg.values()].filter(r => r.weight > 0), cash };
+  _hold.set(ticker, entry);
+  return entry;
+}
+
+export async function computeLiveContribution(fund: string, refresh = false): Promise<LiveContributionResult> {
+  const ticker = fund.toUpperCase();
+  const cfg = OVERSEAS_FUNDS.find(f => f.ticker === ticker);
+  if (!cfg) throw new Error('請選擇清單內的海外主動式 ETF。');
+  const cached = _res.get(ticker);
+  if (!refresh && cached && Date.now() - cached.ts < RES_TTL) return cached.data;
+
+  const hold = await latestHoldings(ticker);
+
+  // 代號分流：台股 → MIS（失敗再退 Yahoo .TW/.TWO），其他 → Yahoo
+  const meta = hold.rows.map(r => {
+    const { yfTicker, fallback } = resolveYfTicker(r.raw, false);
+    const isTw = /\.TWO?$/.test(yfTicker);
+    return { ...r, yfTicker, fallback, isTw, twCode: isTw ? yfTicker.replace(/\.TWO?$/, '') : '',
+      ccy: currencyForStockid(r.raw) ?? 'USD', country: countryOf(r.raw) };
+  });
+  const ccys = [...new Set(meta.map(m => m.ccy).filter(c => c !== 'TWD'))];
+  const fxSym = (c: string) => (c === 'USD' ? 'TWD=X' : `${c}TWD=X`);
+  const fundYf = PEER_GROUPS.overseas.items.find(i => i.ticker === ticker)?.yfTicker ?? `${ticker}.TW`;
+
+  const [mis, yq, sectors] = await Promise.all([
+    fetchTwseLive([...meta.filter(m => m.isTw).map(m => m.twCode), ticker]),
+    yahooQuotes([
+      ...meta.flatMap(m => (m.isTw ? [m.yfTicker, m.fallback ?? ''] : [m.yfTicker])).filter(Boolean),
+      ...ccys.map(fxSym), fundYf,
+    ]),
+    Promise.all(meta.map(m => sectorOf(m.raw).catch(() => '其他／未分類'))),
+  ]);
+
+  const fxChg = new Map<string, number>([['TWD', 0]]);
+  for (const c of ccys) {
+    const q = yq.get(fxSym(c).toUpperCase());
+    fxChg.set(c, q ? (q.price / q.prevClose - 1) * 100 : 0);
+  }
+
+  const unpriced: string[] = [];
+  const stocks: LiveStock[] = meta.map((m, i) => {
+    let price: number | null = null, prevClose: number | null = null, time: string | null = null;
+    let state: 'open' | 'closed' = 'closed', source: LiveStock['source'] = null;
+    if (m.isTw) {
+      const t = mis.get(m.twCode);
+      if (t && t.prevClose && t.prevClose > 0) {
+        price = t.price ?? t.prevClose; prevClose = t.prevClose; time = t.asOf; state = twState(t.date); source = 'MIS';
+      }
+    }
+    if (price == null) {
+      const q = yq.get(m.yfTicker.toUpperCase()) ?? (m.fallback ? yq.get(m.fallback.toUpperCase()) : undefined);
+      if (q) { price = q.price; prevClose = q.prevClose; time = q.time; state = q.state; source = 'Yahoo'; }
+    }
+    const chg = price != null && prevClose ? (price / prevClose - 1) * 100 : null;
+    if (chg == null) unpriced.push(m.raw);
+    const fx = fxChg.get(m.ccy) ?? 0;
+    return {
+      id: m.id, raw: m.raw, name: m.name, country: m.country, sector: sectors[i], ccy: m.ccy, weight: m.weight,
+      price, prevClose, chg, fxChg: fx,
+      contrib: chg == null ? 0 : (m.weight * chg) / 100,
+      fxContrib: (m.weight * fx) / 100,
+      time, state, source,
+    };
+  });
+
+  // 市場彙總
+  const mk = new Map<string, LiveStock[]>();
+  for (const s of stocks) { if (!mk.has(s.country)) mk.set(s.country, []); mk.get(s.country)!.push(s); }
+  const markets: LiveMarket[] = [...mk.entries()].map(([country, arr]) => {
+    const priced = arr.filter(s => s.chg != null);
+    const pw = priced.reduce((a, s) => a + s.weight, 0);
+    const states = new Set(priced.map(s => s.state));
+    const times = priced.map(s => s.time).filter(Boolean).sort() as string[];
+    return {
+      country, count: arr.length,
+      weight: arr.reduce((a, s) => a + s.weight, 0),
+      contrib: arr.reduce((a, s) => a + s.contrib, 0),
+      fxContrib: arr.reduce((a, s) => a + s.fxContrib, 0),
+      avgChg: pw > 0 ? priced.reduce((a, s) => a + s.weight * (s.chg as number), 0) / pw : null,
+      state: (states.size > 1 ? 'mixed' : states.has('open') ? 'open' : 'closed') as LiveMarket['state'],
+      time: times[times.length - 1] ?? null,
+    };
+  }).sort((a, b) => b.weight - a.weight);
+
+  const sc = new Map<string, LiveSector>();
+  for (const s of stocks) {
+    const e = sc.get(s.sector) ?? { sector: s.sector, weight: 0, contrib: 0 };
+    e.weight += s.weight; e.contrib += s.contrib; sc.set(s.sector, e);
+  }
+
+  // ETF 自己的市價：MIS 優先，其次 Yahoo
+  let etf: LiveContributionResult['etf'] = null;
+  const em = mis.get(ticker);
+  if (em && em.prevClose && em.price) {
+    etf = { price: em.price, prevClose: em.prevClose, chg: (em.price / em.prevClose - 1) * 100, time: em.asOf, source: 'MIS' };
+  } else {
+    const q = yq.get(fundYf.toUpperCase());
+    if (q) etf = { price: q.price, prevClose: q.prevClose, chg: (q.price / q.prevClose - 1) * 100, time: q.time, source: 'Yahoo' };
+  }
+
+  const data: LiveContributionResult = {
+    fund: ticker, fundName: cfg.name, holdingsDate: hold.date.replace(/\//g, '-'), asOf: new Date().toISOString(),
+    etf,
+    stockTotal: stocks.reduce((a, s) => a + s.contrib, 0),
+    fxTotal: stocks.reduce((a, s) => a + s.fxContrib, 0),
+    pricedWeight: stocks.filter(s => s.chg != null).reduce((a, s) => a + s.weight, 0),
+    cashWeight: hold.cash,
+    markets, sectors: [...sc.values()].filter(s => s.weight >= 0.05).sort((a, b) => b.contrib - a.contrib),
+    stocks: stocks.sort((a, b) => b.contrib - a.contrib), unpriced,
+  };
+  _res.set(ticker, { ts: Date.now(), data });
+  return data;
+}

@@ -1,0 +1,258 @@
+'use client';
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import { OVERSEAS_FUNDS } from '@/lib/overseasFunds';
+import type { LiveContributionResult, LiveStock } from '@/lib/liveContribution';
+
+/* 即時漲跌貢獻（海外主動式 ETF）：此刻哪些持股在推升／拖累基金。
+   貢獻（百分點）＝ 權重 × 該股最新漲跌。算法見 lib/liveContribution.ts。
+   台股配色：紅＝漲／正貢獻，綠＝跌／負貢獻。 */
+
+const TEXT = '#1C1C1E', SUB = '#6B6460', BORDER = '#E8E3DF', CARD = '#FFFFFF';
+const UP = '#C00000', DOWN = '#1A6B45';
+const MONO = "'IBM Plex Mono', 'Courier New', monospace";
+
+const col = (v: number | null | undefined) => (v == null || Math.abs(v) < 1e-9 ? SUB : v > 0 ? UP : DOWN);
+const pct = (v: number | null | undefined, d = 2) => (v == null ? '—' : `${v > 0 ? '+' : ''}${v.toFixed(d)}%`);
+const pt = (v: number, d = 2) => `${v > 0 ? '+' : ''}${v.toFixed(d)}`;
+const shortName = (s: string) => s.replace(/\s*(CORPORATION|CORP\.?|INC\.?|CO\.?,? ?LTD\.?|LTD\.?|HOLDINGS?|PLC|N\.V\.|S\.A\.|AG|SE)\s*$/i, '').trim() || s;
+function tw(iso: string | null, withDate = true) {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleString('zh-TW', {
+    timeZone: 'Asia/Taipei', hour12: false, hour: '2-digit', minute: '2-digit',
+    ...(withDate ? { month: '2-digit', day: '2-digit' } : {}),
+  });
+}
+const stateLabel = (s: 'open' | 'closed' | 'mixed') => (s === 'open' ? '盤中' : s === 'mixed' ? '部分盤中' : '已收盤');
+
+const th: React.CSSProperties = { padding: '6px 8px', fontSize: 12, color: SUB, fontWeight: 600, textAlign: 'right', borderBottom: `1px solid ${BORDER}`, whiteSpace: 'nowrap' };
+const td: React.CSSProperties = { padding: '6px 8px', fontSize: 13, textAlign: 'right', borderBottom: `1px solid ${BORDER}`, fontFamily: MONO, whiteSpace: 'nowrap' };
+
+function Bar({ v, max }: { v: number; max: number }) {
+  const w = max > 0 ? Math.min(100, (Math.abs(v) / max) * 100) : 0;
+  return (
+    <div style={{ display: 'flex', width: 120, height: 10 }}>
+      <div style={{ width: 60, display: 'flex', justifyContent: 'flex-end' }}>
+        {v < 0 && <div style={{ width: `${w}%`, background: DOWN, opacity: 0.75 }} />}
+      </div>
+      <div style={{ width: 1, background: BORDER }} />
+      <div style={{ width: 60 }}>{v > 0 && <div style={{ width: `${w}%`, height: '100%', background: UP, opacity: 0.75 }} />}</div>
+    </div>
+  );
+}
+
+function Box({ title, children, sub }: { title: string; children: React.ReactNode; sub?: React.ReactNode }) {
+  return (
+    <div style={{ border: `1px solid ${BORDER}`, borderRadius: 8, background: CARD, padding: '10px 14px', minWidth: 180, flex: '1 1 180px' }}>
+      <div style={{ fontSize: 12, color: SUB }}>{title}</div>
+      <div style={{ fontSize: 24, fontWeight: 700, fontFamily: MONO }}>{children}</div>
+      {sub && <div style={{ fontSize: 12, color: SUB, marginTop: 2 }}>{sub}</div>}
+    </div>
+  );
+}
+
+type SortKey = 'contrib' | 'chg' | 'weight';
+
+export default function LiveContributionTab() {
+  const [fund, setFund] = useState('00409A');
+  const [res, setRes] = useState<LiveContributionResult | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState('');
+  const [auto, setAuto] = useState(true);
+  const [market, setMarket] = useState('全部');
+  const [sort, setSort] = useState<{ k: SortKey; asc: boolean }>({ k: 'contrib', asc: false });
+
+  const load = useCallback(async (f: string) => {
+    setLoading(true); setErr('');
+    try {
+      const r = await fetch(`/api/live-contribution?fund=${encodeURIComponent(f)}`, { cache: 'no-store' });
+      const j = await r.json();
+      if (!r.ok || j.error) throw new Error(j.error || `HTTP ${r.status}`);
+      setRes(j);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : '讀取失敗');
+    } finally { setLoading(false); }
+  }, []);
+
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- 換基金時抓一次資料（外部 API 同步）
+  useEffect(() => { load(fund); }, [fund, load]);
+  useEffect(() => {
+    if (!auto) return;
+    const id = setInterval(() => { if (document.visibilityState === 'visible') load(fund); }, 60_000);
+    return () => clearInterval(id);
+  }, [auto, fund, load]);
+
+  const rows = useMemo(() => {
+    if (!res) return [];
+    const arr = res.stocks.filter(s => market === '全部' || s.country === market);
+    const val = (s: LiveStock) => (sort.k === 'chg' ? s.chg ?? -1e9 : s[sort.k]);
+    return [...arr].sort((a, b) => (sort.asc ? val(a) - val(b) : val(b) - val(a)));
+  }, [res, market, sort]);
+
+  const total = res ? res.stockTotal + res.fxTotal : 0;
+  const maxC = Math.max(0.0001, ...rows.map(s => Math.abs(s.contrib)));
+  const maxM = res ? Math.max(0.0001, ...res.markets.map(m => Math.abs(m.contrib))) : 1;
+  const maxS = res ? Math.max(0.0001, ...res.sectors.map(m => Math.abs(m.contrib))) : 1;
+  const ups = res ? res.stocks.filter(s => s.contrib > 0).slice(0, 5) : [];
+  const downs = res ? [...res.stocks].filter(s => s.contrib < 0).sort((a, b) => a.contrib - b.contrib).slice(0, 5) : [];
+  const nm = (s: LiveStock) => shortName(s.name) || s.raw;
+
+  const sortTh = (k: SortKey, label: React.ReactNode) => (
+    <th style={{ ...th, cursor: 'pointer', color: sort.k === k ? TEXT : SUB }}
+        onClick={() => setSort(s => ({ k, asc: s.k === k ? !s.asc : false }))}>
+      {label} {sort.k === k ? (sort.asc ? '▲' : '▼') : '↕'}
+    </th>
+  );
+
+  return (
+    <div style={{ color: TEXT, display: 'flex', flexDirection: 'column', gap: 16 }}>
+      {/* 控制列 */}
+      <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', fontSize: 14 }}>
+        <label>基金{' '}
+          <select value={fund} onChange={e => { setRes(null); setMarket('全部'); setFund(e.target.value); }} style={{ padding: '4px 6px' }}>
+            {OVERSEAS_FUNDS.map(f => <option key={f.ticker} value={f.ticker}>{f.ticker} {f.name}</option>)}
+          </select>
+        </label>
+        <button onClick={() => load(fund)} disabled={loading}
+          style={{ padding: '4px 12px', border: `1px solid ${BORDER}`, borderRadius: 6, background: '#F5F3F0', cursor: 'pointer' }}>
+          {loading ? '更新中…' : '立即更新'}
+        </button>
+        <label style={{ fontSize: 13 }}>
+          <input type="checkbox" checked={auto} onChange={e => setAuto(e.target.checked)} /> 每 1 分鐘自動更新
+        </label>
+        {res && <span style={{ fontSize: 12, color: SUB }}>最後更新 {tw(res.asOf, false)}</span>}
+      </div>
+
+      {err && <div style={{ color: UP, fontSize: 13 }}>讀取失敗：{err}</div>}
+      {!res && loading && <div style={{ color: SUB, fontSize: 13 }}>抓取持股與即時報價中，第一次約需 10–30 秒…</div>}
+
+      {res && (<>
+        {/* 總覽 */}
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <Box title={`${res.fund} 市價今日漲跌`}
+               sub={res.etf ? `${res.etf.price}（昨收 ${res.etf.prevClose}）· ${tw(res.etf.time)}` : '查無市價'}>
+            <span style={{ color: col(res.etf?.chg) }}>{pct(res.etf?.chg)}</span>
+          </Box>
+          <Box title="持股估算漲跌（含匯率）"
+               sub={<>個股 <b style={{ color: col(res.stockTotal) }}>{pct(res.stockTotal)}</b>、匯率 <b style={{ color: col(res.fxTotal) }}>{pct(res.fxTotal)}</b></>}>
+            <span style={{ color: col(total) }}>{pct(total)}</span>
+          </Box>
+          <Box title="採用的持股" sub={`股票 ${res.stocks.length} 檔，佔 ${res.pricedWeight.toFixed(1)}%；現金／其他 ${res.cashWeight.toFixed(1)}%`}>
+            <span style={{ fontSize: 18 }}>{res.holdingsDate}</span>
+          </Box>
+        </div>
+
+        <div style={{ fontSize: 14, lineHeight: 1.8, background: '#FAF8F6', border: `1px solid ${BORDER}`, borderRadius: 8, padding: '8px 12px' }}>
+          <div><b style={{ color: UP }}>主要推升：</b>
+            {ups.length ? ups.map((s, i) => <span key={s.id}>{i > 0 && '、'}{nm(s)} <span style={{ color: UP, fontFamily: MONO }}>{pt(s.contrib)}</span></span>) : '無'}
+          </div>
+          <div><b style={{ color: DOWN }}>主要拖累：</b>
+            {downs.length ? downs.map((s, i) => <span key={s.id}>{i > 0 && '、'}{nm(s)} <span style={{ color: DOWN, fontFamily: MONO }}>{pt(s.contrib)}</span></span>) : '無'}
+          </div>
+          <div style={{ fontSize: 12, color: SUB }}>數字是「對基金的貢獻」，單位是百分點；例如 +0.50 表示這檔讓基金漲了約 0.5%。</div>
+        </div>
+
+        {/* 各市場 */}
+        <div>
+          <div style={{ fontWeight: 700, marginBottom: 4 }}>各市場貢獻</div>
+          <div style={{ fontSize: 12, color: SUB, marginBottom: 6 }}>各國交易時間不同：「已收盤」代表用的是最近一次收盤（例如美股白天看到的是昨晚的收盤），「盤中」代表此刻的即時價。點市場可篩選下方個股。</div>
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: 640 }}>
+              <thead><tr>
+                <th style={{ ...th, textAlign: 'left' }}>市場</th><th style={th}>權重</th><th style={th}>平均漲跌</th>
+                <th style={th}>個股貢獻</th><th style={th}></th><th style={th}>匯率貢獻</th><th style={th}>報價狀態</th>
+              </tr></thead>
+              <tbody>
+                {res.markets.map(m => (
+                  <tr key={m.country} onClick={() => setMarket(x => (x === m.country ? '全部' : m.country))}
+                      style={{ cursor: 'pointer', background: market === m.country ? '#FFF6E5' : undefined }}>
+                    <td style={{ ...td, textAlign: 'left', fontFamily: 'inherit' }}>{m.country} <span style={{ color: SUB, fontSize: 12 }}>{m.count} 檔</span></td>
+                    <td style={td}>{m.weight.toFixed(1)}%</td>
+                    <td style={{ ...td, color: col(m.avgChg) }}>{pct(m.avgChg)}</td>
+                    <td style={{ ...td, color: col(m.contrib), fontWeight: 700 }}>{pt(m.contrib)}</td>
+                    <td style={td}><Bar v={m.contrib} max={maxM} /></td>
+                    <td style={{ ...td, color: col(m.fxContrib) }}>{m.country === '台灣' ? '—' : pt(m.fxContrib)}</td>
+                    <td style={{ ...td, fontFamily: 'inherit', fontSize: 12 }}>
+                      <span style={{ color: m.state === 'closed' ? SUB : UP, fontWeight: 600 }}>{stateLabel(m.state)}</span> {tw(m.time)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* 產業 */}
+        <div>
+          <div style={{ fontWeight: 700, marginBottom: 6 }}>各產業貢獻</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '2px 24px' }}>
+            {res.sectors.map(s => (
+              <div key={s.sector} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, padding: '3px 0', borderBottom: `1px dashed ${BORDER}` }}>
+                <span style={{ flex: 1 }}>{s.sector} <span style={{ color: SUB, fontSize: 12 }}>{s.weight.toFixed(1)}%</span></span>
+                <Bar v={s.contrib} max={maxS} />
+                <span style={{ width: 52, textAlign: 'right', fontFamily: MONO, color: col(s.contrib), fontWeight: 600 }}>{pt(s.contrib)}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* 個股 */}
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
+            <span style={{ fontWeight: 700 }}>每檔持股</span>
+            {['全部', ...res.markets.map(m => m.country)].map(c => (
+              <button key={c} onClick={() => setMarket(c)}
+                style={{ padding: '2px 10px', fontSize: 12, borderRadius: 12, cursor: 'pointer',
+                  border: `1px solid ${market === c ? TEXT : BORDER}`, background: market === c ? TEXT : CARD, color: market === c ? '#fff' : TEXT }}>
+                {c}
+              </button>
+            ))}
+            <span style={{ fontSize: 12, color: SUB }}>點欄位標題可排序</span>
+          </div>
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: 720 }}>
+              <thead><tr>
+                <th style={{ ...th, textAlign: 'left' }}>股票</th><th style={th}>市場</th>
+                {sortTh('weight', '權重')}
+                {sortTh('chg', <>漲跌<div style={{ fontSize: 10, fontWeight: 400 }}>當地股價</div></>)}
+                {sortTh('contrib', <>對基金貢獻<div style={{ fontSize: 10, fontWeight: 400 }}>百分點</div></>)}
+                <th style={th}></th><th style={th}>報價時間</th>
+              </tr></thead>
+              <tbody>
+                {rows.map(s => (
+                  <tr key={s.id}>
+                    <td style={{ ...td, textAlign: 'left', fontFamily: 'inherit' }}>
+                      {nm(s)} <span style={{ color: SUB, fontSize: 11, fontFamily: MONO }}>{s.raw}</span>
+                      <div style={{ color: SUB, fontSize: 11 }}>{s.sector}</div>
+                    </td>
+                    <td style={{ ...td, fontFamily: 'inherit' }}>{s.country}</td>
+                    <td style={td}>{s.weight.toFixed(2)}%</td>
+                    <td style={{ ...td, color: col(s.chg) }}>{pct(s.chg)}</td>
+                    <td style={{ ...td, color: col(s.contrib), fontWeight: 700 }}>{s.chg == null ? '—' : pt(s.contrib)}</td>
+                    <td style={td}><Bar v={s.contrib} max={maxC} /></td>
+                    <td style={{ ...td, fontSize: 12, color: SUB }}>
+                      {s.state === 'open' && <span style={{ color: UP, fontFamily: 'inherit' }}>盤中 </span>}{tw(s.time)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {res.unpriced.length > 0 && (
+            <div style={{ fontSize: 12, color: SUB, marginTop: 6 }}>查不到報價（未計入）：{res.unpriced.join('、')}</div>
+          )}
+        </div>
+
+        <details style={{ fontSize: 12, color: SUB, lineHeight: 1.8 }}>
+          <summary style={{ cursor: 'pointer' }}>怎麼算的？為什麼跟市價漲跌不完全一樣？</summary>
+          <ul style={{ margin: '4px 0', paddingLeft: 18 }}>
+            <li>對基金貢獻（百分點）＝ 權重 × 該股最新漲跌。例：權重 5%、今天漲 10% → 貢獻 +0.50。</li>
+            <li>權重用最新一筆公布的持股（{res.holdingsDate}），也就是今天開盤前基金手上的部位。</li>
+            <li>台股用證交所即時報價；其他國家用 Yahoo 報價（可能延遲 15–20 分鐘）。每個市場用的是「最近一個交易時段」：美股在台灣白天顯示的是昨晚收盤。</li>
+            <li>匯率貢獻：外幣兌台幣今天的漲跌 × 該幣別的持股權重。台幣貶值時，海外持股換回台幣會變多，是正貢獻。</li>
+            <li>估算漲跌 ≠ 市價漲跌，差距來自：ETF 市價的折溢價、經理人今天的換股、現金與期貨部位、各市場時間差、費用。</li>
+          </ul>
+        </details>
+      </>)}
+    </div>
+  );
+}
