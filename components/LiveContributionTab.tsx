@@ -136,9 +136,17 @@ export default function LiveContributionTab() {
       {res && (<>
         {/* 總覽 */}
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <Box title={`${res.fund} 市價今日漲跌`}
-               sub={res.etf ? `${res.etf.price}（昨收 ${res.etf.prevClose}）· ${tw(res.etf.time)}` : '查無市價'}>
-            <span style={{ color: col(res.etf?.chg) }}>{pct(res.etf?.chg)}</span>
+          <Box title={`${res.fund} 最新市價`}
+               sub={res.etf ? `昨收 ${res.etf.prevClose} · 報價時間 ${tw(res.etf.time)}` : '查無市價'}>
+            {res.etf ? (
+              <span style={{ color: col(res.etf.chg), display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+                <span style={{ fontSize: 34 }}>{res.etf.price.toFixed(2)}</span>
+                <span style={{ fontSize: 20 }}>
+                  {res.etf.chg > 0 ? '▲' : res.etf.chg < 0 ? '▼' : ''}{Math.abs(res.etf.price - res.etf.prevClose).toFixed(2)}
+                  {' '}({pct(res.etf.chg)})
+                </span>
+              </span>
+            ) : '—'}
           </Box>
           <Box title="持股估算漲跌（含匯率）"
                sub={<>個股 <b style={{ color: col(res.stockTotal) }}>{pct(res.stockTotal)}</b>、匯率 <b style={{ color: col(res.fxTotal) }}>{pct(res.fxTotal)}</b></>}>
@@ -220,6 +228,7 @@ export default function LiveContributionTab() {
             <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: 720 }}>
               <thead><tr>
                 <th style={{ ...th, textAlign: 'left' }}>股票</th><th style={th}>市場</th>
+                <th style={th}>最新股價</th>
                 {sortTh('weight', '權重')}
                 {sortTh('chg', <>漲跌<div style={{ fontSize: 10, fontWeight: 400 }}>當地股價</div></>)}
                 {sortTh('contrib', <>對基金貢獻<div style={{ fontSize: 10, fontWeight: 400 }}>百分點</div></>)}
@@ -233,6 +242,10 @@ export default function LiveContributionTab() {
                       <div style={{ color: SUB, fontSize: 11 }}>{s.sector}</div>
                     </td>
                     <td style={{ ...td, fontFamily: 'inherit' }}>{s.country}</td>
+                    <td style={{ ...td, fontSize: 15, fontWeight: 600, color: col(s.chg) }}>
+                      {s.price == null ? '—' : s.price.toLocaleString('en-US', { maximumFractionDigits: 2 })}
+                      <div style={{ fontSize: 10, color: SUB, fontWeight: 400 }}>{s.ccy}</div>
+                    </td>
                     <td style={td}>{s.weight.toFixed(2)}%</td>
                     <td style={{ ...td, color: col(s.chg) }}>{pct(s.chg)}</td>
                     <td style={{ ...td, color: col(s.contrib), fontWeight: 700 }}>{s.chg == null ? '—' : pt(s.contrib)}</td>
