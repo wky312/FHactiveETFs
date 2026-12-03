@@ -9,6 +9,7 @@
 import { OverseasFundConfig, OVERSEAS_FUNDS } from './overseasFunds';
 import { TW_ACTIVE_FUNDS } from './twActiveFunds';
 import { buildOverseasDayMap, isCashLike, canonOf } from './overseasAttribution';
+import { yf } from './marketCalendar/sources/yahoo';
 
 export type TopMarket = 'tw' | 'os';
 
@@ -87,5 +88,51 @@ export async function computeTopHoldings(market: TopMarket, tickers: string[]): 
   for (let i = 0; i < cfgs.length; i += HOLD_CONCURRENCY) {
     funds.push(...await Promise.all(cfgs.slice(i, i + HOLD_CONCURRENCY).map(topOfFund)));
   }
-  return { funds };
+  return { funds: market === 'os' ? await toEnglishNames(funds) : funds };
+}
+
+/* ── 海外版統一用英文名稱 ──
+   復華（00409A、00998A）的持股表是中文名（「台光電子」「微軟公司」），其他投信多半是英文，
+   並排比較時很難一眼對上。中文名一律換成英文：
+     1. 同一檔股票（同一個 key）在其他基金有英文名 → 用它（跟競品寫法一致）
+     2. 沒有 → 問 Yahoo 的 longName／shortName（key 本身就是 Yahoo 代號）
+     3. 都查不到 → 保留原名
+   回傳新物件，不改動記憶體快取裡的原始結果。 */
+const CJK = /[\u3400-\u9fff]/;
+const _enName = new Map<string, string | null>();
+async function yahooNames(keys: string[]): Promise<void> {
+  const need = keys.filter((k) => !_enName.has(k));
+  for (let i = 0; i < need.length; i += 40) {
+    const chunk = need.slice(i, i + 40);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const res: any = await yf.quote(chunk, {}, { validateResult: false }).catch(() => null);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const arr: any[] = Array.isArray(res) ? res : res ? [res] : [];
+    const got = new Map<string, string>();
+    for (const q of arr) {
+      const n = String(q?.longName || q?.shortName || '').trim();
+      if (q?.symbol && n && !CJK.test(n)) got.set(String(q.symbol).toUpperCase(), n);
+    }
+    // 查不到的也記下（null），避免每次都重打；記憶體快取跟著 serverless 實例生命週期
+    for (const k of chunk) _enName.set(k, got.get(k) ?? null);
+  }
+}
+export async function toEnglishNames(funds: TopFundResult[]): Promise<TopFundResult[]> {
+  const peerEn = new Map<string, string>();
+  const cjkKeys = new Set<string>();
+  for (const f of funds) {
+    for (const [key, h] of Object.entries(f.all)) {
+      if (CJK.test(h.name)) cjkKeys.add(key);
+      else if (h.name.trim() && !peerEn.has(key)) peerEn.set(key, h.name.trim());
+    }
+  }
+  if (!cjkKeys.size) return funds;
+  await yahooNames([...cjkKeys].filter((k) => !peerEn.has(k))).catch(() => undefined);
+  const en = (key: string, name: string) =>
+    !CJK.test(name) ? name : peerEn.get(key) ?? _enName.get(key) ?? name;
+  return funds.map((f) => ({
+    ...f,
+    top: f.top.map((s) => ({ ...s, name: en(s.key, s.name) })),
+    all: Object.fromEntries(Object.entries(f.all).map(([k, h]) => [k, { ...h, name: en(k, h.name) }])),
+  }));
 }
