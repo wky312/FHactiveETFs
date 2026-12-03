@@ -93,7 +93,7 @@ export default function LiveContributionTab() {
     return [...arr].sort((a, b) => (sort.asc ? val(a) - val(b) : val(b) - val(a)));
   }, [res, market, sort]);
 
-  const total = res ? res.stockTotal + res.fxTotal : 0;
+  const total = res ? res.stockTotal : 0; // 已含匯率
   const maxC = Math.max(0.0001, ...rows.map(s => Math.abs(s.contrib)));
   const maxM = res ? Math.max(0.0001, ...res.markets.map(m => Math.abs(m.contrib))) : 1;
   const maxS = res ? Math.max(0.0001, ...res.sectors.map(m => Math.abs(m.contrib))) : 1;
@@ -175,7 +175,7 @@ export default function LiveContributionTab() {
             );
           })()}
           <Box title="持股估算漲跌（含匯率）"
-               sub={<>個股 <b style={{ color: col(res.stockTotal) }}>{pct(res.stockTotal)}</b>、匯率 <b style={{ color: col(res.fxTotal) }}>{pct(res.fxTotal)}</b>
+               sub={<>股價 <b style={{ color: col(res.stockTotal - res.fxTotal) }}>{pct(res.stockTotal - res.fxTotal)}</b>、匯率 <b style={{ color: col(res.fxTotal) }}>{pct(res.fxTotal)}</b>
                  {res.nav && <> · 對照淨值 <b style={{ color: col(res.nav.navChgPct) }}>{pct(res.nav.navChgPct)}</b></>}</>}>
             <span style={{ color: col(total) }}>{pct(total)}</span>
           </Box>
@@ -192,7 +192,7 @@ export default function LiveContributionTab() {
           <div><b style={{ color: DOWN }}>主要拖累：</b>
             {downs.length ? downs.map((s, i) => <span key={s.id}>{i > 0 && '、'}{nm(s)} <span style={{ color: DOWN, fontFamily: MONO }}>{pt(s.contrib)}</span></span>) : '無'}
           </div>
-          <div style={{ fontSize: 12, color: SUB }}>數字是「對基金的貢獻」，單位是百分點；例如 +0.50 表示這檔讓基金漲了約 0.5%。</div>
+          <div style={{ fontSize: 12, color: SUB }}>數字是「對基金的貢獻」，單位是百分點，已含匯率；例如 +0.50 表示這檔讓基金漲了約 0.5%。</div>
         </div>
 
         {/* 各市場 */}
@@ -203,7 +203,7 @@ export default function LiveContributionTab() {
             <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: 640 }}>
               <thead><tr>
                 <th style={{ ...th, textAlign: 'left' }}>市場</th><th style={th}>權重</th><th style={th}>平均漲跌</th>
-                <th style={th}>個股貢獻</th><th style={th}></th><th style={th}>匯率貢獻</th><th style={th}>報價狀態</th>
+                <th style={th}>對基金貢獻<div style={{ fontSize: 10, fontWeight: 400 }}>含匯率</div></th><th style={th}></th><th style={th}>其中匯率</th><th style={th}>報價狀態</th>
               </tr></thead>
               <tbody>
                 {res.markets.map(m => (
@@ -233,7 +233,7 @@ export default function LiveContributionTab() {
             <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: 640 }}>
               <thead><tr>
                 <th style={{ ...th, textAlign: 'left' }}>產業</th><th style={th}>權重</th><th style={th}>漲／跌檔數<div style={{ fontSize: 10, fontWeight: 400 }}>展開後：最新股價、漲跌</div></th>
-                <th style={th}>對基金貢獻</th><th style={th}></th>
+                <th style={th}>對基金貢獻<div style={{ fontSize: 10, fontWeight: 400 }}>含匯率</div></th><th style={th}></th>
               </tr></thead>
               <tbody>
                 {res.sectors.map(sec => {
@@ -295,7 +295,7 @@ export default function LiveContributionTab() {
                 <th style={th}>最新股價</th>
                 {sortTh('weight', '權重')}
                 {sortTh('chg', <>漲跌<div style={{ fontSize: 10, fontWeight: 400 }}>當地股價</div></>)}
-                {sortTh('contrib', <>對基金貢獻<div style={{ fontSize: 10, fontWeight: 400 }}>百分點</div></>)}
+                {sortTh('contrib', <>對基金貢獻<div style={{ fontSize: 10, fontWeight: 400 }}>百分點・含匯率</div></>)}
                 <th style={th}></th><th style={th}>報價時間</th>
               </tr></thead>
               <tbody>
@@ -311,7 +311,9 @@ export default function LiveContributionTab() {
                       <div style={{ fontSize: 10, color: SUB, fontWeight: 400 }}>{s.ccy}</div>
                     </td>
                     <td style={td}>{s.weight.toFixed(2)}%</td>
-                    <td style={{ ...td, color: col(s.chg) }}>{pct(s.chg)}</td>
+                    <td style={{ ...td, color: col(s.chg) }}>{pct(s.chg)}
+                      {s.ccy !== 'TWD' && s.retTwd != null && <div style={{ fontSize: 10, color: SUB }}>換台幣 {pct(s.retTwd)}</div>}
+                    </td>
                     <td style={{ ...td, color: col(s.contrib), fontWeight: 700 }}>{s.chg == null ? '—' : pt(s.contrib)}</td>
                     <td style={td}><Bar v={s.contrib} max={maxC} /></td>
                     <td style={{ ...td, fontSize: 12, color: SUB }}>
@@ -330,10 +332,10 @@ export default function LiveContributionTab() {
         <details style={{ fontSize: 12, color: SUB, lineHeight: 1.8 }}>
           <summary style={{ cursor: 'pointer' }}>怎麼算的？為什麼跟市價漲跌不完全一樣？</summary>
           <ul style={{ margin: '4px 0', paddingLeft: 18 }}>
-            <li>對基金貢獻（百分點）＝ 權重 × 該股最新漲跌。例：權重 5%、今天漲 10% → 貢獻 +0.50。</li>
+            <li>對基金貢獻（百分點）＝ 權重 × 換成台幣後的漲跌，已含匯率。例：權重 5%、股價漲 10%、美元兌台幣漲 1% → 台幣計漲 11.1% → 貢獻 +0.56，其中匯率約 +0.06。</li>
             <li>權重用最新一筆公布的持股（{res.holdingsDate}），也就是今天開盤前基金手上的部位。</li>
             <li>台股用證交所即時報價（約 5 秒一筆）；美股用 Yahoo 即時報價；日、韓等其他市場 Yahoo 免費報價約延遲 15–20 分鐘。每個市場用的是「最近一個交易時段」：美股在台灣白天顯示的是昨晚收盤。</li>
-            <li>匯率貢獻：外幣兌台幣今天的漲跌 × 該幣別的持股權重。台幣貶值時，海外持股換回台幣會變多，是正貢獻。</li>
+            <li>匯率用今天外幣兌台幣的即時漲跌（對應今天的淨值）。台幣貶值時，海外持股換回台幣會變多，是正貢獻。「美股收盤影響」分頁用的是前一個美股交易日到當天的匯率，所以兩頁的數字仍可能差一點。</li>
             <li>折溢價 ＝ 市價 ÷ 預估淨值 − 1。正的是溢價（買貴了），負的是折價（買便宜了）。預估淨值由投信依持股即時報價估算，日、韓股的報價可能有延遲。</li>
             <li>估算漲跌 ≠ 市價漲跌，差距來自：ETF 市價的折溢價、經理人今天的換股、現金與期貨部位、各市場時間差、費用。</li>
           </ul>

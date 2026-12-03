@@ -1,8 +1,8 @@
 /**
  * 「即時漲跌貢獻」—— 海外主動式ETF（預設 00409A）此刻是哪些持股在推升／拖累。
  *
- *   個股貢獻（百分點）= 權重% × 該股最新一個交易時段的漲跌% / 100
- *   匯率貢獻（百分點）= 權重% × 該幣別兌台幣今日漲跌% / 100（台股部位為 0）
+ *   對基金貢獻（百分點）= 權重% × 台幣計漲跌% / 100，台幣計漲跌 = (1+股價漲跌)(1+幣別兌台幣今日漲跌) − 1
+ *   其中匯率部分 = 對基金貢獻 − 權重% × 當地股價漲跌%（台股部位為 0）
  *
  * - 權重：最新一筆持股快照（＝今天開盤前基金手上的部位），持股來源沿用 buildOverseasDayMap。
  * - 報價：台股用證交所 MIS 即時（Yahoo 台股延遲 15–20 分鐘）；其餘市場用 Yahoo quote，
@@ -35,8 +35,9 @@ export interface LiveStock {
   prevClose: number | null;
   chg: number | null;  // 當地幣別漲跌 %
   fxChg: number;       // 幣別兌台幣漲跌 %
-  contrib: number;     // 個股貢獻（百分點，不含匯率）
-  fxContrib: number;   // 匯率貢獻（百分點）
+  retTwd: number | null; // 換成台幣的漲跌 % ＝ (1+股價漲跌)(1+匯率漲跌) − 1
+  contrib: number;     // 對基金貢獻（百分點，含匯率）＝ 權重 × 台幣漲跌
+  fxContrib: number;   // 其中匯率造成的部分（百分點）＝ contrib − 權重 × 當地股價漲跌
   time: string | null; // 報價時間 ISO
   state: 'open' | 'closed';
   source: 'MIS' | 'Yahoo' | null;
@@ -55,6 +56,7 @@ export interface LiveContributionResult {
   etf: { price: number; prevClose: number; chg: number; time: string | null; source: string } | null;
   /** 投信公布的即時預估淨值（目前只有復華自家 ETF 有：/api/ETFRTnav） */
   nav: LiveNav | null;
+  /** stockTotal＝全部持股貢獻合計（含匯率）；fxTotal＝其中匯率造成的部分 */
   stockTotal: number; fxTotal: number; pricedWeight: number; cashWeight: number;
   markets: LiveMarket[]; sectors: LiveSector[]; stocks: LiveStock[]; unpriced: string[];
 }
@@ -255,11 +257,13 @@ export async function computeLiveContribution(fund: string, refresh = false): Pr
     const chg = price != null && prevClose ? (price / prevClose - 1) * 100 : null;
     if (chg == null) unpriced.push(m.raw);
     const fx = fxChg.get(m.ccy) ?? 0;
+    const retTwd = chg == null ? null : ((1 + chg / 100) * (1 + fx / 100) - 1) * 100;
     return {
       id: m.id, raw: m.raw, name: m.name, country: m.country, sector: sectors[i], ccy: m.ccy, weight: m.weight,
       price, prevClose, chg, fxChg: fx,
-      contrib: chg == null ? 0 : (m.weight * chg) / 100,
-      fxContrib: (m.weight * fx) / 100,
+      retTwd,
+      contrib: retTwd == null ? 0 : (m.weight * retTwd) / 100,
+      fxContrib: retTwd == null || chg == null ? 0 : (m.weight * (retTwd - chg)) / 100,
       time, state, source,
     };
   });
