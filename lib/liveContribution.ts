@@ -46,9 +46,15 @@ export interface LiveMarket {
   avgChg: number | null; state: 'open' | 'closed' | 'mixed'; time: string | null; count: number;
 }
 export interface LiveSector { sector: string; weight: number; contrib: number }
+export interface LiveNav {
+  pnav: number; prePnav: number; preDate: string; navChgPct: number;
+  mkt: number | null; preMkt: number | null; dpPct: number | null; time: string; source: string;
+}
 export interface LiveContributionResult {
   fund: string; fundName: string; holdingsDate: string; asOf: string;
   etf: { price: number; prevClose: number; chg: number; time: string | null; source: string } | null;
+  /** 投信公布的即時預估淨值（目前只有復華自家 ETF 有：/api/ETFRTnav） */
+  nav: LiveNav | null;
   stockTotal: number; fxTotal: number; pricedWeight: number; cashWeight: number;
   markets: LiveMarket[]; sectors: LiveSector[]; stocks: LiveStock[]; unpriced: string[];
 }
@@ -139,6 +145,30 @@ function twState(dateIso: string | null): 'open' | 'closed' {
   return dateIso === today && hhmm >= '09:00' && hhmm < '13:35' ? 'open' : 'closed';
 }
 
+/* ── 復華即時預估淨值（官網「ETF 淨值／折溢價」頁背後的 API；約 15 秒更新一次）──
+   欄位：pnav 預估淨值、prePnav 前一日淨值、mVal 市價、dpPct 折溢價%、modifiedTime 更新時間。
+   只有復華自家 ETF；其他投信回 null（前端就不顯示）。 */
+const num = (v: unknown) => { const n = parseFloat(String(v ?? '').replace(/[,%]/g, '')); return Number.isFinite(n) ? n : null; };
+async function fetchFhtrustNav(ticker: string): Promise<LiveNav | null> {
+  try {
+    const r = await fetch('https://www.fhtrust.com.tw/api/ETFRTnav', {
+      cache: 'no-store', headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(8000),
+    });
+    if (!r.ok) return null;
+    const j = await r.json();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const x = (j?.result ?? []).find((e: any) => String(e?.etfCode).toUpperCase() === ticker);
+    const pnav = num(x?.pnav), pre = num(x?.prePnav);
+    if (!x || pnav == null || pre == null || pre <= 0) return null;
+    return {
+      pnav, prePnav: pre, preDate: String(x.preDate ?? ''),
+      navChgPct: num(x.pnav1dChgPct) ?? (pnav / pre - 1) * 100,
+      mkt: num(x.mVal), preMkt: num(x.preMVal), dpPct: num(x.dpPct),
+      time: String(x.modifiedTime ?? ''), source: '復華官網',
+    };
+  } catch { return null; }
+}
+
 /* ── 快取：持股 10 分鐘、整份結果 5 秒 ── */
 const HOLD_TTL = 10 * 60 * 1000, RES_TTL = 5 * 1000; // 前端最快每 10 秒刷新；5 秒共用快取避免多人同時開時重複打報價源
 const _hold = new Map<string, { ts: number; date: string; rows: { id: string; raw: string; name: string; weight: number }[]; cash: number }>();
@@ -191,13 +221,15 @@ export async function computeLiveContribution(fund: string, refresh = false): Pr
   const fxSym = (c: string) => (c === 'USD' ? 'TWD=X' : `${c}TWD=X`);
   const fundYf = PEER_GROUPS.overseas.items.find(i => i.ticker === ticker)?.yfTicker ?? `${ticker}.TW`;
 
-  const [mis, yq, sectors] = await Promise.all([
-    fetchTwseLive([...meta.filter(m => m.isTw).map(m => m.twCode), ticker]),
+  const [mis, yq, sectors, nav] = await Promise.all([
+    fetchTwseLive([...meta.filter(m => m.isTw).map(m => m.twCode), ticker])
+      .then(m => (m.size ? m : fetchTwseLive([...meta.filter(x => x.isTw).map(x => x.twCode), ticker]))),
     yahooQuotes([
       ...meta.flatMap(m => (m.isTw ? [m.yfTicker, m.fallback ?? ''] : [m.yfTicker])).filter(Boolean),
       ...ccys.map(fxSym), fundYf,
     ]),
     Promise.all(meta.map(m => sectorOf(m.raw).catch(() => '其他／未分類'))),
+    cfg.source === 'fhtrust' ? fetchFhtrustNav(ticker) : Promise.resolve(null),
   ]);
 
   const fxChg = new Map<string, number>([['TWD', 0]]);
@@ -267,9 +299,14 @@ export async function computeLiveContribution(fund: string, refresh = false): Pr
     if (q) etf = { price: q.price, prevClose: q.prevClose, chg: (q.price / q.prevClose - 1) * 100, time: q.time, source: 'Yahoo' };
   }
 
+  // 證交所／Yahoo 都抓不到市價時，退用復華官網的市價（同樣約 15 秒更新）
+  if (!etf && nav?.mkt && nav.preMkt) {
+    etf = { price: nav.mkt, prevClose: nav.preMkt, chg: (nav.mkt / nav.preMkt - 1) * 100, time: null, source: nav.source };
+  }
+
   const data: LiveContributionResult = {
     fund: ticker, fundName: cfg.name, holdingsDate: hold.date.replace(/\//g, '-'), asOf: new Date().toISOString(),
-    etf,
+    etf, nav,
     stockTotal: stocks.reduce((a, s) => a + s.contrib, 0),
     fxTotal: stocks.reduce((a, s) => a + s.fxContrib, 0),
     pricedWeight: stocks.filter(s => s.chg != null).reduce((a, s) => a + s.weight, 0),

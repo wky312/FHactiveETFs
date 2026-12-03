@@ -150,13 +150,39 @@ export default function LiveContributionTab() {
               </span>
             ) : '—'}
           </Box>
+          {res.nav && (
+            <Box title="即時預估淨值"
+                 sub={`昨日淨值 ${res.nav.prePnav}（${res.nav.preDate}）· 更新 ${res.nav.time.slice(11, 19) || '—'}`}>
+              <span style={{ color: col(res.nav.navChgPct), display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+                <span style={{ fontSize: 34 }}>{res.nav.pnav.toFixed(2)}</span>
+                <span style={{ fontSize: 20 }}>
+                  {res.nav.navChgPct > 0 ? '▲' : res.nav.navChgPct < 0 ? '▼' : ''}{Math.abs(res.nav.pnav - res.nav.prePnav).toFixed(2)}
+                  {' '}({pct(res.nav.navChgPct)})
+                </span>
+              </span>
+            </Box>
+          )}
+          {res.nav && res.etf && (() => {
+            const dp = (res.etf.price / res.nav.pnav - 1) * 100;
+            return (
+              <Box title="折溢價（市價 vs 預估淨值）"
+                   sub={<>{dp > 0.005 ? '市價比淨值貴（溢價）' : dp < -0.005 ? '市價比淨值便宜（折價）' : '市價≈淨值'}
+                     {res.nav.dpPct != null && <> · 官網公布 {pct(res.nav.dpPct)}</>}</>}>
+                <span style={{ fontSize: 34, color: dp > 0.005 ? UP : dp < -0.005 ? DOWN : SUB }}>
+                  {dp > 0.005 ? '溢價 ' : dp < -0.005 ? '折價 ' : ''}{pct(dp)}
+                </span>
+              </Box>
+            );
+          })()}
           <Box title="持股估算漲跌（含匯率）"
-               sub={<>個股 <b style={{ color: col(res.stockTotal) }}>{pct(res.stockTotal)}</b>、匯率 <b style={{ color: col(res.fxTotal) }}>{pct(res.fxTotal)}</b></>}>
+               sub={<>個股 <b style={{ color: col(res.stockTotal) }}>{pct(res.stockTotal)}</b>、匯率 <b style={{ color: col(res.fxTotal) }}>{pct(res.fxTotal)}</b>
+                 {res.nav && <> · 對照淨值 <b style={{ color: col(res.nav.navChgPct) }}>{pct(res.nav.navChgPct)}</b></>}</>}>
             <span style={{ color: col(total) }}>{pct(total)}</span>
           </Box>
-          <Box title="採用的持股" sub={`股票 ${res.stocks.length} 檔，佔 ${res.pricedWeight.toFixed(1)}%；現金／其他 ${res.cashWeight.toFixed(1)}%`}>
-            <span style={{ fontSize: 18 }}>{res.holdingsDate}</span>
-          </Box>
+        </div>
+        <div style={{ fontSize: 12, color: SUB, marginTop: -8 }}>
+          採用 {res.holdingsDate} 公布的持股：股票 {res.stocks.length} 檔，佔 {res.pricedWeight.toFixed(1)}%；現金／其他 {res.cashWeight.toFixed(1)}%。
+          {res.nav ? ' 預估淨值與官網折溢價來自復華官網（約 15 秒更新）；上面的折溢價用最新市價即時重算。' : ' 這檔不是復華的 ETF，官網沒有即時預估淨值，所以不顯示淨值與折溢價。'}
         </div>
 
         <div style={{ fontSize: 14, lineHeight: 1.8, background: '#FAF8F6', border: `1px solid ${BORDER}`, borderRadius: 8, padding: '8px 12px' }}>
@@ -308,6 +334,7 @@ export default function LiveContributionTab() {
             <li>權重用最新一筆公布的持股（{res.holdingsDate}），也就是今天開盤前基金手上的部位。</li>
             <li>台股用證交所即時報價（約 5 秒一筆）；美股用 Yahoo 即時報價；日、韓等其他市場 Yahoo 免費報價約延遲 15–20 分鐘。每個市場用的是「最近一個交易時段」：美股在台灣白天顯示的是昨晚收盤。</li>
             <li>匯率貢獻：外幣兌台幣今天的漲跌 × 該幣別的持股權重。台幣貶值時，海外持股換回台幣會變多，是正貢獻。</li>
+            <li>折溢價 ＝ 市價 ÷ 預估淨值 − 1。正的是溢價（買貴了），負的是折價（買便宜了）。預估淨值由投信依持股即時報價估算，日、韓股的報價可能有延遲。</li>
             <li>估算漲跌 ≠ 市價漲跌，差距來自：ETF 市價的折溢價、經理人今天的換股、現金與期貨部位、各市場時間差、費用。</li>
           </ul>
         </details>
