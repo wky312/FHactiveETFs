@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { OVERSEAS_FUNDS } from '@/lib/overseasFunds';
 import type { LiveContributionResult, LiveStock } from '@/lib/liveContribution';
 
@@ -60,6 +60,8 @@ export default function LiveContributionTab() {
   const [auto, setAuto] = useState(10); // 自動更新秒數，0＝關閉
   const busy = useRef(false);
   const [market, setMarket] = useState('全部');
+  const [openSec, setOpenSec] = useState<Set<string>>(new Set());
+  const toggleSec = (k: string) => setOpenSec(prev => { const n = new Set(prev); if (n.has(k)) n.delete(k); else n.add(k); return n; });
   const [sort, setSort] = useState<{ k: SortKey; asc: boolean }>({ k: 'contrib', asc: false });
 
   const load = useCallback(async (f: string) => {
@@ -199,15 +201,51 @@ export default function LiveContributionTab() {
 
         {/* 產業 */}
         <div>
-          <div style={{ fontWeight: 700, marginBottom: 6 }}>各產業貢獻</div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '2px 24px' }}>
-            {res.sectors.map(s => (
-              <div key={s.sector} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, padding: '3px 0', borderBottom: `1px dashed ${BORDER}` }}>
-                <span style={{ flex: 1 }}>{s.sector} <span style={{ color: SUB, fontSize: 12 }}>{s.weight.toFixed(1)}%</span></span>
-                <Bar v={s.contrib} max={maxS} />
-                <span style={{ width: 52, textAlign: 'right', fontFamily: MONO, color: col(s.contrib), fontWeight: 600 }}>{pt(s.contrib)}</span>
-              </div>
-            ))}
+          <div style={{ fontWeight: 700, marginBottom: 4 }}>各產業貢獻</div>
+          <div style={{ fontSize: 12, color: SUB, marginBottom: 6 }}>點產業可展開，看是哪幾檔在漲、哪幾檔在跌（可同時展開多個）。</div>
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: 640 }}>
+              <thead><tr>
+                <th style={{ ...th, textAlign: 'left' }}>產業</th><th style={th}>權重</th><th style={th}>漲／跌檔數<div style={{ fontSize: 10, fontWeight: 400 }}>展開後：最新股價、漲跌</div></th>
+                <th style={th}>對基金貢獻</th><th style={th}></th>
+              </tr></thead>
+              <tbody>
+                {res.sectors.map(sec => {
+                  const list = res.stocks.filter(x => x.sector === sec.sector).sort((a, b) => b.contrib - a.contrib);
+                  const nUp = list.filter(x => (x.chg ?? 0) > 0).length, nDn = list.filter(x => (x.chg ?? 0) < 0).length;
+                  const open = openSec.has(sec.sector);
+                  return (
+                    <React.Fragment key={sec.sector}>
+                      <tr onClick={() => toggleSec(sec.sector)} style={{ cursor: 'pointer', background: open ? '#FFF6E5' : undefined }}>
+                        <td style={{ ...td, textAlign: 'left', fontFamily: 'inherit' }}>
+                          <span style={{ display: 'inline-block', width: 14, color: SUB }}>{open ? '▾' : '▸'}</span>{sec.sector}
+                        </td>
+                        <td style={td}>{sec.weight.toFixed(1)}%</td>
+                        <td style={td}><span style={{ color: UP }}>{nUp}</span> / <span style={{ color: DOWN }}>{nDn}</span></td>
+                        <td style={{ ...td, color: col(sec.contrib), fontWeight: 700 }}>{pt(sec.contrib)}</td>
+                        <td style={td}><Bar v={sec.contrib} max={maxS} /></td>
+                      </tr>
+                      {open && list.map(x => (
+                        <tr key={sec.sector + x.id} style={{ background: '#FFFBF3' }}>
+                          <td style={{ ...td, textAlign: 'left', fontFamily: 'inherit', paddingLeft: 30, fontSize: 12 }}>
+                            {nm(x)} <span style={{ color: SUB, fontSize: 11, fontFamily: MONO }}>{x.raw}</span>
+                            <span style={{ color: SUB, fontSize: 11 }}> · {x.country}</span>
+                          </td>
+                          <td style={{ ...td, fontSize: 12 }}>{x.weight.toFixed(2)}%</td>
+                          <td style={{ ...td, fontSize: 12 }}>
+                            <b style={{ color: col(x.chg) }}>{x.price == null ? '—' : x.price.toLocaleString('en-US', { maximumFractionDigits: 2 })}</b>
+                            <span style={{ color: SUB, fontSize: 10 }}> {x.ccy} </span>
+                            <span style={{ color: col(x.chg) }}>{pct(x.chg)}</span>
+                          </td>
+                          <td style={{ ...td, fontSize: 12, color: col(x.contrib), fontWeight: 600 }}>{x.chg == null ? '—' : pt(x.contrib)}</td>
+                          <td style={td}><Bar v={x.contrib} max={maxS} /></td>
+                        </tr>
+                      ))}
+                    </React.Fragment>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         </div>
 
