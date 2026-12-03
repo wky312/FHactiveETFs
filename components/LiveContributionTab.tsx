@@ -388,28 +388,65 @@ export default function LiveContributionTab() {
    每檔各打一次 /api/live-contribution（伺服器 5 秒快取），同一檔股票在各基金用同一個報價，
    所以「差異」只來自持股與權重不同：基準貢獻 − 對手貢獻 ＝ 權重差 × 該股台幣漲跌。 */
 const DEFAULT_PEERS = ['00409A', '00988A', '00411A', '00990A'];
-type Diff = { key: string; label: string; sub?: string; bw: number; rw: number; bc: number; rc: number; d: number; ret?: number | null; tag?: string };
+type Diff = { key: string; label: string; sub?: string; bw: number; rw: number; bc: number; rc: number; d: number;
+  ret?: number | null; tag?: string; price?: number | null; ccy?: string; chg?: number | null };
 
-function DiffTable({ title, list, showRet, base, rival }: { title: string; list: Diff[]; showRet?: boolean; base: string; rival: string }) {
+/* 可排序表頭：點一次由大到小，再點一次由小到大 */
+type SortState = { k: string; asc: boolean } | null;
+function SortTh({ k, sort, setSort, children, left }: {
+  k: string; sort: SortState; setSort: (s: SortState) => void; children: React.ReactNode; left?: boolean;
+}) {
+  const on = sort?.k === k;
+  return (
+    <th style={{ ...th, cursor: 'pointer', color: on ? TEXT : SUB, textAlign: left ? 'left' : 'right' }}
+        onClick={() => setSort({ k, asc: on ? !sort!.asc : false })}>
+      {children} <span style={{ fontSize: 10 }}>{on ? (sort!.asc ? '▲' : '▼') : '↕'}</span>
+    </th>
+  );
+}
+function sortBy<T>(list: T[], sort: SortState, val: (x: T, k: string) => number | string | null | undefined): T[] {
+  if (!sort) return list;
+  const dir = sort.asc ? 1 : -1;
+  return [...list].sort((a, b) => {
+    const va = val(a, sort.k), vb = val(b, sort.k);
+    if (va == null && vb == null) return 0;
+    if (va == null) return 1; if (vb == null) return -1; // 空值永遠排最後
+    if (typeof va === 'string' || typeof vb === 'string') return String(va).localeCompare(String(vb), 'zh-Hant') * dir;
+    return (va - vb) * dir;
+  });
+}
+
+function DiffTable({ title, list, isStock, base, rival }: { title: string; list: Diff[]; isStock?: boolean; base: string; rival: string }) {
+  const [sort, setSort] = useState<SortState>(null); // null＝維持預設順序（差距由大到小）
   const mx = Math.max(0.0001, ...list.map(x => Math.abs(x.d)));
+  const val = (x: Diff, k: string) => k === 'name' ? x.label : (x as unknown as Record<string, number | null | undefined>)[k];
+  const rows = sortBy(list, sort, val);
+  const S = (k: string, c: React.ReactNode, left?: boolean) => <SortTh k={k} sort={sort} setSort={setSort} left={left}>{c}</SortTh>;
   return (
     <div style={{ overflowX: 'auto' }}>
-      <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: 680 }}>
+      <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: isStock ? 900 : 680 }}>
         <thead><tr>
-          <th style={{ ...th, textAlign: 'left' }}>{title}</th>
-          {showRet && <th style={th}>漲跌<div style={{ fontSize: 10, fontWeight: 400 }}>換台幣</div></th>}
-          <th style={th}>{base} 權重</th><th style={th}>{rival} 權重</th>
-          <th style={th}>{base} 貢獻</th><th style={th}>{rival} 貢獻</th>
-          <th style={th}>差距<div style={{ fontSize: 10, fontWeight: 400 }}>{base} − {rival}</div></th><th style={th}></th>
+          {S('name', title, true)}
+          {isStock && S('price', '最新股價')}
+          {isStock && S('chg', <>漲跌<div style={{ fontSize: 10, fontWeight: 400 }}>當地股價</div></>)}
+          {isStock && S('ret', <>漲跌<div style={{ fontSize: 10, fontWeight: 400 }}>換台幣</div></>)}
+          {S('bw', `${base} 權重`)}{S('rw', `${rival} 權重`)}
+          {S('bc', `${base} 貢獻`)}{S('rc', `${rival} 貢獻`)}
+          {S('d', <>差距<div style={{ fontSize: 10, fontWeight: 400 }}>{base} − {rival}</div></>)}<th style={th}></th>
         </tr></thead>
         <tbody>
-          {list.map(x => (
+          {rows.map(x => (
             <tr key={x.key}>
               <td style={{ ...td, textAlign: 'left', fontFamily: 'inherit' }}>
                 {x.label}{x.sub && <span style={{ color: SUB, fontSize: 11 }}> {x.sub}</span>}
                 {x.tag && <div style={{ color: SUB, fontSize: 11 }}>{x.tag}</div>}
               </td>
-              {showRet && <td style={{ ...td, color: col(x.ret) }}><Flash v={x.ret}>{pct(x.ret)}</Flash></td>}
+              {isStock && <td style={{ ...td, fontSize: 15, fontWeight: 600, color: col(x.chg) }}>
+                <Flash v={x.price}>{x.price == null ? '—' : x.price.toLocaleString('en-US', { maximumFractionDigits: 2 })}</Flash>
+                <div style={{ fontSize: 10, color: SUB, fontWeight: 400 }}>{x.ccy}</div>
+              </td>}
+              {isStock && <td style={{ ...td, color: col(x.chg) }}><Flash v={x.chg}>{pct(x.chg)}</Flash></td>}
+              {isStock && <td style={{ ...td, color: col(x.ret) }}><Flash v={x.ret}>{pct(x.ret)}</Flash></td>}
               <td style={td}>{x.bw ? `${x.bw.toFixed(2)}%` : '—'}</td>
               <td style={td}>{x.rw ? `${x.rw.toFixed(2)}%` : '—'}</td>
               <td style={{ ...td, color: col(x.bc) }}><Flash v={x.bc}>{x.bw ? pt(x.bc) : '—'}</Flash></td>
@@ -430,7 +467,7 @@ const CJK = /[\u4e00-\u9fff]/;
 function cleanName(n: string): string {
   const paren = n.match(/[(（]([^()（）]*[\u4e00-\u9fff][^()（）]*)[)）]/);
   if (paren) return paren[1].replace(/公司$/, '').trim();
-  return shortName(n.replace(/\s*-?\s*(CLASS|CL)\s*[A-Z]\b.*$/i, '').replace(/\.[a-z]+\s+[a-z]{2}\b.*$/, '').trim());
+  return shortName(n.replace(/\s*[(（][^()（）]*[)）]\s*$/, '').replace(/\s*-?\s*(CLASS|CL)\s*[A-Z]\b.*$/i, '').replace(/\.[a-z]+\s+[a-z]{2}\b.*$/, '').trim());
 }
 
 function PeerCompare() {
@@ -441,6 +478,8 @@ function PeerCompare() {
   const [base, setBase] = useState('00409A');
   const [rival, setRival] = useState('00988A');
   const [asOf, setAsOf] = useState('');
+  const [stockView, setStockView] = useState<'all' | 'win' | 'lose'>('all');
+  const [fsort, setFsort] = useState<SortState>({ k: 'est', asc: false });
   const busy = useRef(false);
 
   const load = useCallback(async (funds: string[]) => {
@@ -468,7 +507,18 @@ function PeerCompare() {
 
   const ok = (f: string) => { const d = data[f]; return d && !('error' in d) ? d : null; };
   const rows = sel.map(f => ({ f, r: ok(f), err: data[f] && 'error' in data[f] ? (data[f] as { error: string }).error : '' }));
-  const sorted = [...rows].sort((a, b) => (b.r?.stockTotal ?? -1e9) - (a.r?.stockTotal ?? -1e9));
+  const sorted = sortBy(rows, fsort, (x, k) => {
+    const r = x.r;
+    if (k === 'name') return x.f;
+    if (!r) return null;
+    if (k === 'price') return r.etf?.price; if (k === 'mkt') return r.etf?.chg;
+    if (k === 'navv') return r.nav?.pnav; if (k === 'nav') return r.nav?.navChgPct;
+    if (k === 'dp') return r.nav && r.etf ? (r.etf.price / r.nav.pnav - 1) * 100 : null;
+    if (k === 'est') return r.stockTotal; if (k === 'fx') return r.fxTotal;
+    if (k.startsWith('c:')) return r.markets.find(m => m.country === k.slice(2))?.contrib;
+    return null;
+  });
+  const FS = (k: string, c: React.ReactNode, left?: boolean) => <SortTh k={k} sort={fsort} setSort={setFsort} left={left}>{c}</SortTh>;
   const countries = useMemo(() => {
     const w = new Map<string, number>();
     for (const { r } of rows) for (const m of r?.markets ?? []) w.set(m.country, (w.get(m.country) ?? 0) + m.weight);
@@ -514,10 +564,11 @@ function PeerCompare() {
     const byStock = mk(s => s.id).map(e => {
       const s = info.get(e.key)!;
       const tag = e.rw === 0 ? `只有 ${base} 有` : e.bw === 0 ? `只有 ${rival} 有` : e.bw > e.rw ? `${base} 權重較高` : `${rival} 權重較高`;
-      return { ...e, label: nmOf(s), sub: `${s.raw} · ${s.country}`, ret: s.retTwd, tag };
+      return { ...e, label: nmOf(s), sub: `${s.raw} · ${s.country}`, ret: s.retTwd, chg: s.chg, price: s.price, ccy: s.ccy, tag };
     });
     return {
       total: B.stockTotal - R.stockTotal, byMarket, bySector,
+      all: [...byStock].sort((a, b) => b.d - a.d),
       win: byStock.filter(x => x.d > 0.0005).sort((a, b) => b.d - a.d).slice(0, 10),
       lose: byStock.filter(x => x.d < -0.0005).sort((a, b) => a.d - b.d).slice(0, 10),
     };
@@ -557,13 +608,14 @@ function PeerCompare() {
       {/* ① 總表 */}
       <div>
         <div style={{ fontWeight: 700, marginBottom: 4 }}>① 今天誰漲得多？</div>
-        <div style={{ fontSize: 12, color: SUB, marginBottom: 6 }}>依「持股估算漲跌（含匯率）」由高到低排。各市場欄位是該市場對基金的貢獻（百分點）。預估淨值只有復華的 ETF 有。</div>
+        <div style={{ fontSize: 12, color: SUB, marginBottom: 6 }}>預設依「持股估算漲跌（含匯率）」由高到低排，點欄位標題可改排序。各市場欄位是該市場對基金的貢獻（百分點）。預估淨值只有復華的 ETF 有。</div>
         <div style={{ overflowX: 'auto' }}>
           <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: 900 }}>
             <thead><tr>
-              <th style={{ ...th, textAlign: 'left' }}>基金</th><th style={th}>市價漲跌</th><th style={th}>預估淨值漲跌</th>
-              <th style={th}>持股估算<div style={{ fontSize: 10, fontWeight: 400 }}>含匯率</div></th><th style={th}>其中匯率</th>
-              {countries.map(c => <th key={c} style={th}>{c}</th>)}
+              {FS('name', '基金', true)}{FS('price', '最新市價')}{FS('mkt', '市價漲跌')}
+              {FS('navv', '預估淨值')}{FS('nav', '淨值漲跌')}{FS('dp', '折溢價')}
+              {FS('est', <>持股估算<div style={{ fontSize: 10, fontWeight: 400 }}>含匯率</div></>)}{FS('fx', '其中匯率')}
+              {countries.map(c => <React.Fragment key={c}>{FS(`c:${c}`, c)}</React.Fragment>)}
               <th style={{ ...th, textAlign: 'left' }}>主要推升</th><th style={{ ...th, textAlign: 'left' }}>主要拖累</th>
             </tr></thead>
             <tbody>
@@ -575,8 +627,12 @@ function PeerCompare() {
                     {err && <div style={{ color: UP, fontSize: 11, whiteSpace: 'normal' }}>讀取失敗：{err}</div>}
                     {!r && !err && <div style={{ color: SUB, fontSize: 11 }}>讀取中…</div>}
                   </td>
+                  <td style={{ ...td, fontSize: 16, fontWeight: 700, color: col(r?.etf?.chg) }}>{r?.etf ? <Flash v={r.etf.price}>{r.etf.price.toFixed(2)}</Flash> : '—'}
+                    {r?.etf && <div style={{ fontSize: 10, color: SUB, fontWeight: 400 }}>昨收 {r.etf.prevClose}</div>}</td>
                   <td style={{ ...td, color: col(r?.etf?.chg) }}><Flash v={r?.etf?.chg}>{pct(r?.etf?.chg)}</Flash></td>
+                  <td style={{ ...td, fontSize: 16, fontWeight: 700, color: col(r?.nav?.navChgPct) }}>{r?.nav ? <Flash v={r.nav.pnav}>{r.nav.pnav.toFixed(2)}</Flash> : '—'}</td>
                   <td style={{ ...td, color: col(r?.nav?.navChgPct) }}>{r?.nav ? <Flash v={r.nav.navChgPct}>{pct(r.nav.navChgPct)}</Flash> : '—'}</td>
+                  <td style={td}>{r?.nav && r.etf ? (() => { const dp = (r.etf.price / r.nav.pnav - 1) * 100; return <span style={{ color: dp > 0.005 ? UP : dp < -0.005 ? DOWN : SUB }}><Flash v={dp}>{pct(dp)}</Flash></span>; })() : '—'}</td>
                   <td style={{ ...td, color: col(r?.stockTotal), fontWeight: 700, fontSize: 15 }}>{r ? <Flash v={r.stockTotal}>{pct(r.stockTotal)}</Flash> : '—'}</td>
                   <td style={{ ...td, color: col(r?.fxTotal) }}>{r ? pt(r.fxTotal) : '—'}</td>
                   {countries.map(c => {
@@ -625,12 +681,17 @@ function PeerCompare() {
             <DiffTable title="市場" list={diff.byMarket} base={base} rival={rival} />
             <DiffTable title="產業（只列差距 ≥ 0.01）" list={diff.bySector} base={base} rival={rival} />
             <div>
-              <div style={{ fontWeight: 600, color: UP, margin: '4px 0' }}>{base} 贏在這些股票（前 10）</div>
-              <DiffTable title="股票" list={diff.win} showRet base={base} rival={rival} />
-            </div>
-            <div>
-              <div style={{ fontWeight: 600, color: DOWN, margin: '4px 0' }}>{base} 輸在這些股票（前 10）</div>
-              <DiffTable title="股票" list={diff.lose} showRet base={base} rival={rival} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', margin: '4px 0' }}>
+                <span style={{ fontWeight: 600 }}>個股</span>
+                {([['all', `全部（${diff.all.length} 檔）`], ['win', `${base} 贏最多的 10 檔`], ['lose', `${base} 輸最多的 10 檔`]] as const).map(([k, l]) => (
+                  <button key={k} onClick={() => setStockView(k)}
+                    style={{ padding: '2px 10px', fontSize: 12, borderRadius: 12, cursor: 'pointer',
+                      border: `1px solid ${stockView === k ? TEXT : BORDER}`, background: stockView === k ? TEXT : CARD, color: stockView === k ? '#fff' : TEXT }}>{l}</button>
+                ))}
+                <span style={{ fontSize: 12, color: SUB }}>點欄位標題可排序</span>
+              </div>
+              <DiffTable key={stockView} title="股票" isStock base={base} rival={rival}
+                list={stockView === 'win' ? diff.win : stockView === 'lose' ? diff.lose : diff.all} />
             </div>
           </div>)}
       </div>
