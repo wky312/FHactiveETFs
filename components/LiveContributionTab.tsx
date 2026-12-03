@@ -50,6 +50,27 @@ function Box({ title, children, sub }: { title: string; children: React.ReactNod
   );
 }
 
+/* 數字變動時閃一下：比上次大閃紅、比上次小閃綠（台股配色）。只比對畫面上顯示的位數，
+   肉眼看不出的微小變動不閃。用「渲染期間依 prop 調整 state」的寫法，不需要 effect。 */
+const FLASH_CSS = `
+@keyframes lcUp { 0% { background: #FFB3B3; } 100% { background: transparent; } }
+@keyframes lcDn { 0% { background: #A8E6C1; } 100% { background: transparent; } }
+.lc-up { animation: lcUp 1.6s ease-out; }
+.lc-dn { animation: lcDn 1.6s ease-out; }`;
+function Flash({ v, d = 2, children }: { v: number | null | undefined; d?: number; children: React.ReactNode }) {
+  const r = v == null ? null : Number(v.toFixed(d));
+  const [prev, setPrev] = useState(r);
+  const [tick, setTick] = useState({ n: 0, dir: 0 });
+  if (r !== prev) {
+    setPrev(r);
+    if (r != null && prev != null) setTick(t => ({ n: t.n + 1, dir: r > prev ? 1 : -1 }));
+  }
+  return (
+    <span key={tick.n} className={tick.n ? (tick.dir > 0 ? 'lc-up' : 'lc-dn') : undefined}
+          style={{ borderRadius: 3, padding: '0 2px' }}>{children}</span>
+  );
+}
+
 type SortKey = 'contrib' | 'chg' | 'weight';
 
 export default function LiveContributionTab() {
@@ -110,6 +131,7 @@ export default function LiveContributionTab() {
 
   return (
     <div style={{ color: TEXT, display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <style>{FLASH_CSS}</style>
       {/* 控制列 */}
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', fontSize: 14 }}>
         <label>基金{' '}
@@ -142,11 +164,11 @@ export default function LiveContributionTab() {
                sub={res.etf ? `昨收 ${res.etf.prevClose} · 報價時間 ${tw(res.etf.time)}` : '查無市價'}>
             {res.etf ? (
               <span style={{ color: col(res.etf.chg), display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
-                <span style={{ fontSize: 34 }}>{res.etf.price.toFixed(2)}</span>
-                <span style={{ fontSize: 20 }}>
+                <Flash v={res.etf.price}><span style={{ fontSize: 34 }}>{res.etf.price.toFixed(2)}</span></Flash>
+                <Flash v={res.etf.chg}><span style={{ fontSize: 20 }}>
                   {res.etf.chg > 0 ? '▲' : res.etf.chg < 0 ? '▼' : ''}{Math.abs(res.etf.price - res.etf.prevClose).toFixed(2)}
                   {' '}({pct(res.etf.chg)})
-                </span>
+                </span></Flash>
               </span>
             ) : '—'}
           </Box>
@@ -154,11 +176,11 @@ export default function LiveContributionTab() {
             <Box title="即時預估淨值"
                  sub={`昨日淨值 ${res.nav.prePnav}（${res.nav.preDate}）· 更新 ${res.nav.time.slice(11, 19) || '—'}`}>
               <span style={{ color: col(res.nav.navChgPct), display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
-                <span style={{ fontSize: 34 }}>{res.nav.pnav.toFixed(2)}</span>
-                <span style={{ fontSize: 20 }}>
+                <Flash v={res.nav.pnav}><span style={{ fontSize: 34 }}>{res.nav.pnav.toFixed(2)}</span></Flash>
+                <Flash v={res.nav.navChgPct}><span style={{ fontSize: 20 }}>
                   {res.nav.navChgPct > 0 ? '▲' : res.nav.navChgPct < 0 ? '▼' : ''}{Math.abs(res.nav.pnav - res.nav.prePnav).toFixed(2)}
                   {' '}({pct(res.nav.navChgPct)})
-                </span>
+                </span></Flash>
               </span>
             </Box>
           )}
@@ -168,16 +190,16 @@ export default function LiveContributionTab() {
               <Box title="折溢價（市價 vs 預估淨值）"
                    sub={<>{dp > 0.005 ? '市價比淨值貴（溢價）' : dp < -0.005 ? '市價比淨值便宜（折價）' : '市價≈淨值'}
                      {res.nav.dpPct != null && <> · 官網公布 {pct(res.nav.dpPct)}</>}</>}>
-                <span style={{ fontSize: 34, color: dp > 0.005 ? UP : dp < -0.005 ? DOWN : SUB }}>
+                <Flash v={dp}><span style={{ fontSize: 34, color: dp > 0.005 ? UP : dp < -0.005 ? DOWN : SUB }}>
                   {dp > 0.005 ? '溢價 ' : dp < -0.005 ? '折價 ' : ''}{pct(dp)}
-                </span>
+                </span></Flash>
               </Box>
             );
           })()}
           <Box title="持股估算漲跌（含匯率）"
                sub={<>股價 <b style={{ color: col(res.stockTotal - res.fxTotal) }}>{pct(res.stockTotal - res.fxTotal)}</b>、匯率 <b style={{ color: col(res.fxTotal) }}>{pct(res.fxTotal)}</b>
                  {res.nav && <> · 對照淨值 <b style={{ color: col(res.nav.navChgPct) }}>{pct(res.nav.navChgPct)}</b></>}</>}>
-            <span style={{ color: col(total) }}>{pct(total)}</span>
+            <Flash v={total}><span style={{ color: col(total) }}>{pct(total)}</span></Flash>
           </Box>
         </div>
         <div style={{ fontSize: 12, color: SUB, marginTop: -8 }}>
@@ -187,10 +209,10 @@ export default function LiveContributionTab() {
 
         <div style={{ fontSize: 14, lineHeight: 1.8, background: '#FAF8F6', border: `1px solid ${BORDER}`, borderRadius: 8, padding: '8px 12px' }}>
           <div><b style={{ color: UP }}>主要推升：</b>
-            {ups.length ? ups.map((s, i) => <span key={s.id}>{i > 0 && '、'}{nm(s)} <span style={{ color: UP, fontFamily: MONO }}>{pt(s.contrib)}</span></span>) : '無'}
+            {ups.length ? ups.map((s, i) => <span key={s.id}>{i > 0 && '、'}{nm(s)} <Flash v={s.contrib}><span style={{ color: UP, fontFamily: MONO }}>{pt(s.contrib)}</span></Flash></span>) : '無'}
           </div>
           <div><b style={{ color: DOWN }}>主要拖累：</b>
-            {downs.length ? downs.map((s, i) => <span key={s.id}>{i > 0 && '、'}{nm(s)} <span style={{ color: DOWN, fontFamily: MONO }}>{pt(s.contrib)}</span></span>) : '無'}
+            {downs.length ? downs.map((s, i) => <span key={s.id}>{i > 0 && '、'}{nm(s)} <Flash v={s.contrib}><span style={{ color: DOWN, fontFamily: MONO }}>{pt(s.contrib)}</span></Flash></span>) : '無'}
           </div>
           <div style={{ fontSize: 12, color: SUB }}>數字是「對基金的貢獻」，單位是百分點，已含匯率；例如 +0.50 表示這檔讓基金漲了約 0.5%。</div>
         </div>
@@ -211,8 +233,8 @@ export default function LiveContributionTab() {
                       style={{ cursor: 'pointer', background: market === m.country ? '#FFF6E5' : undefined }}>
                     <td style={{ ...td, textAlign: 'left', fontFamily: 'inherit' }}>{m.country} <span style={{ color: SUB, fontSize: 12 }}>{m.count} 檔</span></td>
                     <td style={td}>{m.weight.toFixed(1)}%</td>
-                    <td style={{ ...td, color: col(m.avgChg) }}>{pct(m.avgChg)}</td>
-                    <td style={{ ...td, color: col(m.contrib), fontWeight: 700 }}>{pt(m.contrib)}</td>
+                    <td style={{ ...td, color: col(m.avgChg) }}><Flash v={m.avgChg}>{pct(m.avgChg)}</Flash></td>
+                    <td style={{ ...td, color: col(m.contrib), fontWeight: 700 }}><Flash v={m.contrib}>{pt(m.contrib)}</Flash></td>
                     <td style={td}><Bar v={m.contrib} max={maxM} /></td>
                     <td style={{ ...td, color: col(m.fxContrib) }}>{m.country === '台灣' ? '—' : pt(m.fxContrib)}</td>
                     <td style={{ ...td, fontFamily: 'inherit', fontSize: 12 }}>
@@ -248,7 +270,7 @@ export default function LiveContributionTab() {
                         </td>
                         <td style={td}>{sec.weight.toFixed(1)}%</td>
                         <td style={td}><span style={{ color: UP }}>{nUp}</span> / <span style={{ color: DOWN }}>{nDn}</span></td>
-                        <td style={{ ...td, color: col(sec.contrib), fontWeight: 700 }}>{pt(sec.contrib)}</td>
+                        <td style={{ ...td, color: col(sec.contrib), fontWeight: 700 }}><Flash v={sec.contrib}>{pt(sec.contrib)}</Flash></td>
                         <td style={td}><Bar v={sec.contrib} max={maxS} /></td>
                       </tr>
                       {open && list.map(x => (
@@ -259,11 +281,11 @@ export default function LiveContributionTab() {
                           </td>
                           <td style={{ ...td, fontSize: 12 }}>{x.weight.toFixed(2)}%</td>
                           <td style={{ ...td, fontSize: 12 }}>
-                            <b style={{ color: col(x.chg) }}>{x.price == null ? '—' : x.price.toLocaleString('en-US', { maximumFractionDigits: 2 })}</b>
+                            <Flash v={x.price}><b style={{ color: col(x.chg) }}>{x.price == null ? '—' : x.price.toLocaleString('en-US', { maximumFractionDigits: 2 })}</b></Flash>
                             <span style={{ color: SUB, fontSize: 10 }}> {x.ccy} </span>
                             <span style={{ color: col(x.chg) }}>{pct(x.chg)}</span>
                           </td>
-                          <td style={{ ...td, fontSize: 12, color: col(x.contrib), fontWeight: 600 }}>{x.chg == null ? '—' : pt(x.contrib)}</td>
+                          <td style={{ ...td, fontSize: 12, color: col(x.contrib), fontWeight: 600 }}><Flash v={x.contrib}>{x.chg == null ? '—' : pt(x.contrib)}</Flash></td>
                           <td style={td}><Bar v={x.contrib} max={maxS} /></td>
                         </tr>
                       ))}
@@ -307,14 +329,14 @@ export default function LiveContributionTab() {
                     </td>
                     <td style={{ ...td, fontFamily: 'inherit' }}>{s.country}</td>
                     <td style={{ ...td, fontSize: 15, fontWeight: 600, color: col(s.chg) }}>
-                      {s.price == null ? '—' : s.price.toLocaleString('en-US', { maximumFractionDigits: 2 })}
+                      <Flash v={s.price}>{s.price == null ? '—' : s.price.toLocaleString('en-US', { maximumFractionDigits: 2 })}</Flash>
                       <div style={{ fontSize: 10, color: SUB, fontWeight: 400 }}>{s.ccy}</div>
                     </td>
                     <td style={td}>{s.weight.toFixed(2)}%</td>
-                    <td style={{ ...td, color: col(s.chg) }}>{pct(s.chg)}
+                    <td style={{ ...td, color: col(s.chg) }}><Flash v={s.chg}>{pct(s.chg)}</Flash>
                       {s.ccy !== 'TWD' && s.retTwd != null && <div style={{ fontSize: 10, color: SUB }}>換台幣 {pct(s.retTwd)}</div>}
                     </td>
-                    <td style={{ ...td, color: col(s.contrib), fontWeight: 700 }}>{s.chg == null ? '—' : pt(s.contrib)}</td>
+                    <td style={{ ...td, color: col(s.contrib), fontWeight: 700 }}><Flash v={s.contrib}>{s.chg == null ? '—' : pt(s.contrib)}</Flash></td>
                     <td style={td}><Bar v={s.contrib} max={maxC} /></td>
                     <td style={{ ...td, fontSize: 12, color: SUB }}>
                       {s.state === 'open' && <span style={{ color: UP, fontFamily: 'inherit' }}>盤中 </span>}{tw(s.time)}
