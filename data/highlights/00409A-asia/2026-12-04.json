@@ -1,0 +1,230 @@
+{
+  "date": "2026-12-04",
+  "scanned_at": "2026-12-04T23:30:47+08:00",
+  "config_snapshot": {
+    "r1": {
+      "min_daily_pct": 3.0,
+      "top_n_holdings": 10
+    },
+    "r2": {
+      "overweight_multiple": 2.0,
+      "overweight_min_weight_pct": 1.0,
+      "min_daily_pct": 5.0,
+      "new_high_lookback_days": 60,
+      "exclusive_score_multiplier": 1.5
+    },
+    "r3": {
+      "lookback_trading_days": 20,
+      "min_qty_change_pct": 10.0,
+      "min_weight_pct": 0.5,
+      "tiers_pct": [
+        8,
+        15,
+        30
+      ]
+    },
+    "r4": {
+      "streak_days": [
+        3,
+        5,
+        10
+      ],
+      "rank_top_n": 3,
+      "new_high_cooldown_trading_days": 5,
+      "benchmark_ticker": null
+    },
+    "r5": {
+      "streak_days": [
+        5,
+        10,
+        20
+      ],
+      "aum_milestone_billion_twd": 50,
+      "single_day_min_billion_twd": 1.0,
+      "peer_group": "overseas"
+    },
+    "scoring": {
+      "r3_multiplier": 2.0,
+      "r4_streak_multiplier": 3.0,
+      "r4_rank_multiplier": 10.0,
+      "r4_new_high_score": 15.0,
+      "r5_streak_multiplier": 2.0,
+      "r5_milestone_score": 12.0,
+      "r5_single_day_first_score": 10.0
+    }
+  },
+  "sources": {
+    "own_holdings": "stale",
+    "attr_supabase": "ok",
+    "twse_mis": "ok",
+    "yahoo": "ok",
+    "site_peer_performance": "ok",
+    "site_cumulative_return": "ok",
+    "peer_redemption": "ok"
+  },
+  "skipped_rules": [],
+  "candidates": [
+    {
+      "id": "R1-6857 JP-2026-12-04",
+      "rule": "R1",
+      "score": NaN,
+      "selected": true,
+      "fact": "愛德萬測試今日 +nan%，00409A 持股 1.83%、為海外主動 ETF 觀測群 9 檔中持有最重",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "今日 愛德萬測試（6857）上漲約 nan%。\n00409A 最近於 11/24 重新建倉；截至 12/2 持有 33 張、占淨值 1.826%，報酬約 +nan%。",
+      "data": {
+        "stockid": "6857 JP",
+        "pct_change": NaN,
+        "weight_pct": 1.83,
+        "is_heaviest_among_universe": true,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R1-6787 JP-2026-12-04",
+      "rule": "R1",
+      "score": NaN,
+      "selected": true,
+      "fact": "名幸電子股份有限公司今日 +nan%，00409A 持股 1.77%、為海外主動 ETF 觀測群 9 檔中持有最重",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "今日 名幸電子股份有限公司（6787）上漲約 nan%。\n00409A 最近於 11/27 重新建倉，並於 11/30、12/2 加碼；截至 12/2 持有 79.7 張、占淨值 1.773%，報酬約 +nan%。",
+      "data": {
+        "stockid": "6787 JP",
+        "pct_change": NaN,
+        "weight_pct": 1.77,
+        "is_heaviest_among_universe": true,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R1-4004 JP-2026-12-04",
+      "rule": "R1",
+      "score": NaN,
+      "selected": true,
+      "fact": "Resonac控股公司今日 +nan%，00409A 持股 1.32%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "今日 Resonac控股公司（4004）上漲約 nan%。\n00409A 自 11/24 首次買進；截至 12/2 持有 47 張、占淨值 1.316%，報酬約 +nan%。",
+      "data": {
+        "stockid": "4004 JP",
+        "pct_change": NaN,
+        "weight_pct": 1.32,
+        "is_heaviest_among_universe": false,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R3-2383-20261127-t15",
+      "rule": "R3",
+      "score": 47.99,
+      "selected": true,
+      "fact": "11/27 加碼的 台光電子 至今 +24.0%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/27 加碼台光電子，至今上漲 24.0%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "2383",
+        "event_date": "2026-11-27",
+        "direction": "add",
+        "qty_change_pct": 65.8,
+        "weight_pct": 2.341,
+        "return_since_pct": 23.99,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-8046-20261116-t8",
+      "rule": "R3",
+      "score": 29.55,
+      "selected": true,
+      "fact": "11/16 減碼 南亞電路，其後回跌 14.8%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/16 提前減碼南亞電路，隨後該股回跌 14.8%，成功避開損失。",
+      "data": {
+        "stockid": "8046",
+        "event_date": "2026-11-16",
+        "direction": "trim",
+        "qty_change_pct": -39.2,
+        "weight_pct": 4.235,
+        "return_since_pct": -14.77,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-3189-20261106-t8",
+      "rule": "R3",
+      "score": 28.02,
+      "selected": false,
+      "fact": "11/6 減碼 景碩科技，其後回跌 14.0%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/6 提前減碼景碩科技，隨後該股回跌 14.0%，成功避開損失。",
+      "data": {
+        "stockid": "3189",
+        "event_date": "2026-11-06",
+        "direction": "trim",
+        "qty_change_pct": -41.2,
+        "weight_pct": 3.204,
+        "return_since_pct": -14.01,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-3026-20261105-t8",
+      "rule": "R3",
+      "score": 23.48,
+      "selected": false,
+      "fact": "11/5 減碼 禾伸堂企，其後回跌 11.7%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/5 提前減碼禾伸堂企，隨後該股回跌 11.7%，成功避開損失。",
+      "data": {
+        "stockid": "3026",
+        "event_date": "2026-11-05",
+        "direction": "trim",
+        "qty_change_pct": -100.0,
+        "weight_pct": 1.542,
+        "return_since_pct": -11.74,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-3037-20261130-t8",
+      "rule": "R3",
+      "score": 21.97,
+      "selected": false,
+      "fact": "11/30 加碼的 欣興電子 至今 +11.0%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/30 加碼欣興電子，至今上漲 11.0%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "3037",
+        "event_date": "2026-11-30",
+        "direction": "add",
+        "qty_change_pct": 30.8,
+        "weight_pct": 2.695,
+        "return_since_pct": 10.99,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R4-rank-mtd3-2026-12-04",
+      "rule": "R4",
+      "score": 10.0,
+      "selected": false,
+      "fact": "00409A MTD 報酬在同業觀測群排名第 3（11 檔）",
+      "angle": "績效里程碑：排名領先",
+      "draft": "00409A MTD 績效衝上同業觀測群第 3 名，主動管理實力發酵。",
+      "data": {
+        "kind": "mtd",
+        "rank": 3,
+        "universe_size": 11,
+        "pct": 4.9780380673499245
+      }
+    }
+  ],
+  "push": {
+    "attempted": true,
+    "sent": true,
+    "reason": null,
+    "message_chars": 737,
+    "line_status": 200,
+    "candidate_count": 9,
+    "selected_count": 5
+  }
+}
