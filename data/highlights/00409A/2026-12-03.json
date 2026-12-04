@@ -1,6 +1,6 @@
 {
   "date": "2026-12-03",
-  "scanned_at": "2026-12-04T05:17:32+08:00",
+  "scanned_at": "2026-12-04T18:53:31+08:00",
   "config_snapshot": {
     "r1": {
       "min_daily_pct": 3.0,
@@ -54,7 +54,7 @@
     }
   },
   "sources": {
-    "own_holdings": "stale",
+    "own_holdings": "ok",
     "attr_supabase": "ok",
     "twse_mis": "ok",
     "yahoo": "ok",
@@ -65,123 +65,33 @@
   "skipped_rules": [],
   "candidates": [
     {
-      "id": "R3-ZS US-20261119-t30",
-      "rule": "R3",
-      "score": 94.35,
+      "id": "R1-NET US-2026-12-03",
+      "rule": "R1",
+      "score": 67.61,
       "selected": true,
-      "fact": "11/19 加碼的 Zscaler公司 至今 +47.2%",
-      "angle": "操作驗證：加碼點位精準",
-      "draft": "經理人 11/19 加碼Zscaler公司，至今上漲 47.2%，展現主動管理的判斷力。",
-      "data": {
-        "stockid": "ZS US",
-        "event_date": "2026-11-19",
-        "direction": "add",
-        "qty_change_pct": 87.5,
-        "weight_pct": 1.026,
-        "return_since_pct": 47.17,
-        "tier": 30
-      }
-    },
-    {
-      "id": "R3-NTSK US-20261123-t30",
-      "rule": "R3",
-      "score": 86.83,
-      "selected": true,
-      "fact": "11/23 加碼的 Netskope Inc 至今 +43.4%",
-      "angle": "操作驗證：加碼點位精準",
-      "draft": "經理人 11/23 加碼Netskope Inc，至今上漲 43.4%，展現主動管理的判斷力。",
-      "data": {
-        "stockid": "NTSK US",
-        "event_date": "2026-11-23",
-        "direction": "add",
-        "qty_change_pct": 100.0,
-        "weight_pct": 0.72,
-        "return_since_pct": 43.42,
-        "tier": 30
-      }
-    },
-    {
-      "id": "R3-NET US-20261106-t30",
-      "rule": "R3",
-      "score": 78.17,
-      "selected": true,
-      "fact": "11/6 加碼的 Cloudflare公司 至今 +39.1%",
-      "angle": "操作驗證：加碼點位精準",
-      "draft": "經理人 11/6 加碼Cloudflare公司，至今上漲 39.1%，展現主動管理的判斷力。",
+      "fact": "Cloudflare公司昨日 +13.23%，00409A 持股 5.11%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "昨日 Cloudflare公司（NET）上漲約 13.23%。\n00409A 自 8/28 首次買進，並於 11/13、11/16、11/23、12/3 加碼；截至 12/3 持有 44.592 張、占淨值 5.105%，報酬約 +22.5%。",
       "data": {
         "stockid": "NET US",
-        "event_date": "2026-11-06",
-        "direction": "add",
-        "qty_change_pct": 1000.0,
-        "weight_pct": 1.871,
-        "return_since_pct": 39.08,
-        "tier": 30
-      }
-    },
-    {
-      "id": "R3-OKTA US-20261117-t30",
-      "rule": "R3",
-      "score": 66.04,
-      "selected": true,
-      "fact": "11/17 加碼的 Okta公司 至今 +33.0%",
-      "angle": "操作驗證：加碼點位精準",
-      "draft": "經理人 11/17 加碼Okta公司，至今上漲 33.0%，展現主動管理的判斷力。",
-      "data": {
-        "stockid": "OKTA US",
-        "event_date": "2026-11-17",
-        "direction": "add",
-        "qty_change_pct": 25.0,
-        "weight_pct": 1.428,
-        "return_since_pct": 33.02,
-        "tier": 30
-      }
-    },
-    {
-      "id": "R3-ANT US-20261127-t30",
-      "rule": "R3",
-      "score": 63.47,
-      "selected": true,
-      "fact": "11/27 加碼的 Anthropic公司 至今 +31.7%",
-      "angle": "操作驗證：加碼點位精準",
-      "draft": "經理人 11/27 加碼Anthropic公司，至今上漲 31.7%，展現主動管理的判斷力。",
-      "data": {
-        "stockid": "ANT US",
-        "event_date": "2026-11-27",
-        "direction": "add",
-        "qty_change_pct": 18.8,
-        "weight_pct": 1.778,
-        "return_since_pct": 31.74,
-        "tier": 30
-      }
-    },
-    {
-      "id": "R1-PANW US-2026-12-03",
-      "rule": "R1",
-      "score": 61.5,
-      "selected": false,
-      "fact": "Palo Alto Networks Inc昨日 +14.17%，00409A 持股 4.34%",
-      "angle": "重倉命中：主動選股的含金量",
-      "draft": "昨日 Palo Alto Networks Inc（PANW）上漲約 14.17%。\n00409A 自 8/28 首次買進，並於 11/17、11/19、11/20、11/23 加碼；截至 12/2 持有 33.6 張、占淨值 4.343%，報酬約 +25.9%。",
-      "data": {
-        "stockid": "PANW US",
-        "pct_change": 14.17,
-        "weight_pct": 4.34,
+        "pct_change": 13.23,
+        "weight_pct": 5.11,
         "is_heaviest_among_universe": false,
         "universe_size": 9
       }
     },
     {
-      "id": "R1-NET US-2026-12-03",
+      "id": "R1-PANW US-2026-12-03",
       "rule": "R1",
-      "score": 58.17,
-      "selected": false,
-      "fact": "Cloudflare公司昨日 +13.28%，00409A 持股 4.38%",
+      "score": 67.31,
+      "selected": true,
+      "fact": "Palo Alto Networks Inc昨日 +14.17%，00409A 持股 4.75%",
       "angle": "重倉命中：主動選股的含金量",
-      "draft": "昨日 Cloudflare公司（NET）上漲約 13.28%。\n00409A 自 8/28 首次買進，並於 11/12、11/13、11/16、11/23 加碼；截至 12/2 持有 41.592 張、占淨值 4.385%，報酬約 +23.5%。",
+      "draft": "昨日 Palo Alto Networks Inc（PANW）上漲約 14.17%。\n00409A 自 8/28 首次買進，並於 11/17、11/19、11/20、11/23 加碼；截至 12/3 持有 33.6 張、占淨值 4.755%，報酬約 +25.9%。",
       "data": {
-        "stockid": "NET US",
-        "pct_change": 13.28,
-        "weight_pct": 4.38,
+        "stockid": "PANW US",
+        "pct_change": 14.17,
+        "weight_pct": 4.75,
         "is_heaviest_among_universe": false,
         "universe_size": 9
       }
@@ -189,24 +99,42 @@
     {
       "id": "R1-CRWD US-2026-12-03",
       "rule": "R1",
-      "score": 56.83,
-      "selected": false,
-      "fact": "Crowdstrike控股公司昨日 +13.53%，00409A 持股 4.2%",
+      "score": 61.97,
+      "selected": true,
+      "fact": "Crowdstrike控股公司昨日 +13.53%，00409A 持股 4.58%",
       "angle": "重倉命中：主動選股的含金量",
-      "draft": "昨日 Crowdstrike控股公司（CRWD）上漲約 13.53%。\n00409A 自 8/31 首次買進，並於 9/1、9/14 加碼；截至 12/2 持有 55 張、占淨值 4.204%，報酬約 +20.3%。",
+      "draft": "昨日 Crowdstrike控股公司（CRWD）上漲約 13.53%。\n00409A 自 8/31 首次買進，並於 9/1、9/14 加碼；截至 12/3 持有 55 張、占淨值 4.577%，報酬約 +20.3%。",
       "data": {
         "stockid": "CRWD US",
         "pct_change": 13.53,
-        "weight_pct": 4.2,
+        "weight_pct": 4.58,
         "is_heaviest_among_universe": false,
         "universe_size": 9
+      }
+    },
+    {
+      "id": "R3-NTSK US-20261127-t15",
+      "rule": "R3",
+      "score": 59.86,
+      "selected": true,
+      "fact": "11/27 加碼的 Netskope Inc 至今 +29.9%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/27 加碼Netskope Inc，至今上漲 29.9%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "NTSK US",
+        "event_date": "2026-11-27",
+        "direction": "add",
+        "qty_change_pct": 111.1,
+        "weight_pct": 1.655,
+        "return_since_pct": 29.93,
+        "tier": 15
       }
     },
     {
       "id": "R3-PANW US-20261119-t15",
       "rule": "R3",
       "score": 55.39,
-      "selected": false,
+      "selected": true,
       "fact": "11/19 加碼的 Palo Alto Networks Inc 至今 +27.7%",
       "angle": "操作驗證：加碼點位精準",
       "draft": "經理人 11/19 加碼Palo Alto Networks Inc，至今上漲 27.7%，展現主動管理的判斷力。",
@@ -217,6 +145,42 @@
         "qty_change_pct": 16.5,
         "weight_pct": 3.403,
         "return_since_pct": 27.69,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-ANT US-20261119-t15",
+      "rule": "R3",
+      "score": 49.13,
+      "selected": false,
+      "fact": "11/19 加碼的 Anthropic公司 至今 +24.6%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/19 加碼Anthropic公司，至今上漲 24.6%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "ANT US",
+        "event_date": "2026-11-19",
+        "direction": "add",
+        "qty_change_pct": 100.0,
+        "weight_pct": 1.55,
+        "return_since_pct": 24.57,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-NET US-20261110-t15",
+      "rule": "R3",
+      "score": 44.38,
+      "selected": false,
+      "fact": "11/10 加碼的 Cloudflare公司 至今 +22.2%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/10 加碼Cloudflare公司，至今上漲 22.2%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "NET US",
+        "event_date": "2026-11-10",
+        "direction": "add",
+        "qty_change_pct": 22.2,
+        "weight_pct": 2.457,
+        "return_since_pct": 22.19,
         "tier": 15
       }
     },
@@ -257,20 +221,36 @@
       }
     },
     {
-      "id": "R3-ANET US-20261104-t8",
-      "rule": "R3",
-      "score": 25.4,
+      "id": "R1-ANT US-2026-12-03",
+      "rule": "R1",
+      "score": 26.74,
       "selected": false,
-      "fact": "11/4 加碼的 Arista網路公司 至今 +12.7%",
-      "angle": "操作驗證：加碼點位精準",
-      "draft": "經理人 11/4 加碼Arista網路公司，至今上漲 12.7%，展現主動管理的判斷力。",
+      "fact": "Anthropic公司昨日 +8.28%，00409A 持股 3.23%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "昨日 Anthropic公司（ANT）上漲約 8.28%。\n00409A 自 11/19 首次買進，並於 11/27、12/1、12/3 加碼；截至 12/3 持有 87 張、占淨值 3.226%，報酬約 +14.9%。",
       "data": {
-        "stockid": "ANET US",
-        "event_date": "2026-11-04",
+        "stockid": "ANT US",
+        "pct_change": 8.28,
+        "weight_pct": 3.23,
+        "is_heaviest_among_universe": false,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R3-OKTA US-20261119-t8",
+      "rule": "R3",
+      "score": 24.48,
+      "selected": false,
+      "fact": "11/19 加碼的 Okta公司 至今 +12.2%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/19 加碼Okta公司，至今上漲 12.2%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "OKTA US",
+        "event_date": "2026-11-19",
         "direction": "add",
-        "qty_change_pct": 100.0,
-        "weight_pct": 0.761,
-        "return_since_pct": 12.7,
+        "qty_change_pct": 32.0,
+        "weight_pct": 2.269,
+        "return_since_pct": 12.24,
         "tier": 8
       }
     },
@@ -290,22 +270,6 @@
         "weight_pct": 1.122,
         "return_since_pct": 11.17,
         "tier": 8
-      }
-    },
-    {
-      "id": "R1-ANT US-2026-12-03",
-      "rule": "R1",
-      "score": 22.19,
-      "selected": false,
-      "fact": "Anthropic公司昨日 +8.28%，00409A 持股 2.68%",
-      "angle": "重倉命中：主動選股的含金量",
-      "draft": "昨日 Anthropic公司（ANT）上漲約 8.28%。\n00409A 自 11/19 首次買進，並於 11/27、12/1 加碼；截至 12/2 持有 75 張、占淨值 2.679%，報酬約 +17.4%。",
-      "data": {
-        "stockid": "ANT US",
-        "pct_change": 8.28,
-        "weight_pct": 2.68,
-        "is_heaviest_among_universe": false,
-        "universe_size": 9
       }
     },
     {
@@ -333,7 +297,7 @@
       "selected": false,
       "fact": "獨門持股 Regeneron Pharmaceuticals In創 60 日新高（00409A 權重 0.26%，其他海外主動 ETF 皆未持有）",
       "angle": "獨門股發威：別人沒有的上漲",
-      "draft": "昨日 Regeneron Pharmaceuticals In（REGN）創 60 日新高。\n00409A 自 11/25 首次買進；截至 12/2 持有 0.8 張、占淨值 0.255%，報酬約 +2.1%。",
+      "draft": "昨日 Regeneron Pharmaceuticals In（REGN）創 60 日新高。\n00409A 自 11/25 首次買進；截至 12/3 持有 0.8 張、占淨值 0.245%，報酬約 +2.1%。",
       "data": {
         "stockid": "REGN US",
         "pct_change": 0.28,
@@ -345,12 +309,10 @@
     }
   ],
   "push": {
-    "attempted": true,
-    "sent": true,
-    "reason": null,
-    "message_chars": 555,
-    "line_status": 200,
-    "candidate_count": 16,
+    "attempted": false,
+    "sent": false,
+    "reason": "idempotent_rerun",
+    "candidate_count": 14,
     "selected_count": 5
   }
 }
