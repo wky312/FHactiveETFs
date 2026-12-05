@@ -1,0 +1,254 @@
+{
+  "date": "2026-12-04",
+  "scanned_at": "2026-12-05T11:15:48+08:00",
+  "config_snapshot": {
+    "r1": {
+      "min_daily_pct": 3.0,
+      "top_n_holdings": 10
+    },
+    "r2": {
+      "overweight_multiple": 2.0,
+      "overweight_min_weight_pct": 1.0,
+      "min_daily_pct": 5.0,
+      "new_high_lookback_days": 60,
+      "exclusive_score_multiplier": 1.5
+    },
+    "r3": {
+      "lookback_trading_days": 20,
+      "min_qty_change_pct": 10.0,
+      "min_weight_pct": 0.5,
+      "tiers_pct": [
+        8,
+        15,
+        30
+      ]
+    },
+    "r4": {
+      "streak_days": [
+        3,
+        5,
+        10
+      ],
+      "rank_top_n": 3,
+      "new_high_cooldown_trading_days": 5,
+      "benchmark_ticker": null
+    },
+    "r5": {
+      "streak_days": [
+        5,
+        10,
+        20
+      ],
+      "aum_milestone_billion_twd": 50,
+      "single_day_min_billion_twd": 1.0,
+      "peer_group": "overseas"
+    },
+    "scoring": {
+      "r3_multiplier": 2.0,
+      "r4_streak_multiplier": 3.0,
+      "r4_rank_multiplier": 10.0,
+      "r4_new_high_score": 15.0,
+      "r5_streak_multiplier": 2.0,
+      "r5_milestone_score": 12.0,
+      "r5_single_day_first_score": 10.0
+    }
+  },
+  "sources": {
+    "own_holdings": "stale",
+    "attr_supabase": "ok",
+    "twse_mis": "ok",
+    "yahoo": "ok",
+    "site_peer_performance": "ok",
+    "site_cumulative_return": "ok",
+    "peer_redemption": "ok"
+  },
+  "skipped_rules": [],
+  "candidates": [
+    {
+      "id": "R3-ANT US-20261119-t15",
+      "rule": "R3",
+      "score": 59.34,
+      "selected": true,
+      "fact": "11/19 加碼的 Anthropic公司 至今 +29.7%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/19 加碼Anthropic公司，至今上漲 29.7%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "ANT US",
+        "event_date": "2026-11-19",
+        "direction": "add",
+        "qty_change_pct": 100.0,
+        "weight_pct": 1.55,
+        "return_since_pct": 29.67,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-NTSK US-20261127-t15",
+      "rule": "R3",
+      "score": 59.02,
+      "selected": true,
+      "fact": "11/27 加碼的 Netskope Inc 至今 +29.5%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/27 加碼Netskope Inc，至今上漲 29.5%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "NTSK US",
+        "event_date": "2026-11-27",
+        "direction": "add",
+        "qty_change_pct": 111.1,
+        "weight_pct": 1.655,
+        "return_since_pct": 29.51,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-PANW US-20261119-t15",
+      "rule": "R3",
+      "score": 57.99,
+      "selected": true,
+      "fact": "11/19 加碼的 Palo Alto Networks Inc 至今 +29.0%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/19 加碼Palo Alto Networks Inc，至今上漲 29.0%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "PANW US",
+        "event_date": "2026-11-19",
+        "direction": "add",
+        "qty_change_pct": 16.5,
+        "weight_pct": 3.403,
+        "return_since_pct": 28.99,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-NET US-20261110-t15",
+      "rule": "R3",
+      "score": 51.15,
+      "selected": true,
+      "fact": "11/10 加碼的 Cloudflare公司 至今 +25.6%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/10 加碼Cloudflare公司，至今上漲 25.6%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "NET US",
+        "event_date": "2026-11-10",
+        "direction": "add",
+        "qty_change_pct": 22.2,
+        "weight_pct": 2.457,
+        "return_since_pct": 25.58,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-FROG US-20261120-t15",
+      "rule": "R3",
+      "score": 37.9,
+      "selected": true,
+      "fact": "11/20 加碼的 JFrog有限公司 至今 +19.0%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/20 加碼JFrog有限公司，至今上漲 19.0%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "FROG US",
+        "event_date": "2026-11-20",
+        "direction": "add",
+        "qty_change_pct": 17.1,
+        "weight_pct": 1.74,
+        "return_since_pct": 18.95,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-NVDA US-20261112-t15",
+      "rule": "R3",
+      "score": 32.68,
+      "selected": false,
+      "fact": "11/12 減碼 輝達公司，其後回跌 16.3%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/12 提前減碼輝達公司，隨後該股回跌 16.3%，成功避開損失。",
+      "data": {
+        "stockid": "NVDA US",
+        "event_date": "2026-11-12",
+        "direction": "trim",
+        "qty_change_pct": -100.0,
+        "weight_pct": 0.753,
+        "return_since_pct": -16.34,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-MRNA US-20261124-t8",
+      "rule": "R3",
+      "score": 22.83,
+      "selected": false,
+      "fact": "11/24 加碼的 莫德納公司 至今 +11.4%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/24 加碼莫德納公司，至今上漲 11.4%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "MRNA US",
+        "event_date": "2026-11-24",
+        "direction": "add",
+        "qty_change_pct": 28.2,
+        "weight_pct": 2.147,
+        "return_since_pct": 11.42,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-OKTA US-20261119-t8",
+      "rule": "R3",
+      "score": 20.85,
+      "selected": false,
+      "fact": "11/19 加碼的 Okta公司 至今 +10.4%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/19 加碼Okta公司，至今上漲 10.4%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "OKTA US",
+        "event_date": "2026-11-19",
+        "direction": "add",
+        "qty_change_pct": 32.0,
+        "weight_pct": 2.269,
+        "return_since_pct": 10.42,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R1-ANT US-2026-12-04",
+      "rule": "R1",
+      "score": 13.24,
+      "selected": false,
+      "fact": "Anthropic公司昨日 +4.1%，00409A 持股 3.23%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "昨日 Anthropic公司（ANT）上漲約 4.1%。\n00409A 自 11/19 首次買進，並於 11/27、12/1、12/3 加碼；截至 12/3 持有 87 張、占淨值 3.226%，報酬約 +19.6%。",
+      "data": {
+        "stockid": "ANT US",
+        "pct_change": 4.1,
+        "weight_pct": 3.23,
+        "is_heaviest_among_universe": false,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R2-REGN US-2026-12-04",
+      "rule": "R2",
+      "score": 1.8,
+      "selected": false,
+      "fact": "獨門持股 Regeneron Pharmaceuticals In創 60 日新高（00409A 權重 0.24%，其他海外主動 ETF 皆未持有）",
+      "angle": "獨門股發威：別人沒有的上漲",
+      "draft": "昨日 Regeneron Pharmaceuticals In（REGN）創 60 日新高。\n00409A 自 11/25 首次買進；截至 12/3 持有 0.8 張、占淨值 0.245%，報酬約 +3.9%。",
+      "data": {
+        "stockid": "REGN US",
+        "pct_change": 1.74,
+        "weight_pct": 0.24,
+        "exclusive": true,
+        "new_high": true,
+        "others_max_weight": null
+      }
+    }
+  ],
+  "push": {
+    "attempted": true,
+    "sent": true,
+    "reason": null,
+    "message_chars": 589,
+    "line_status": 200,
+    "candidate_count": 10,
+    "selected_count": 5
+  }
+}
