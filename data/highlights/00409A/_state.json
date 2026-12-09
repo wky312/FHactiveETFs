@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-08T15:22:37+08:00",
+  "updated_at": "2026-12-09T14:19:16+08:00",
   "pushed_dates": [
     "2026-10-06",
     "2026-10-07",
@@ -44,24 +44,13 @@
     "2026-12-02",
     "2026-12-03",
     "2026-12-04",
-    "2026-12-07"
+    "2026-12-07",
+    "2026-12-08"
   ],
   "r3_events": {
-    "MU US|2026/10/07": {
-      "direction": "trim",
-      "tier_pushed": 15
-    },
-    "SNDK US|2026/10/07": {
-      "direction": "trim",
-      "tier_pushed": 15
-    },
     "AXTI US|2026/10/13": {
       "direction": "trim",
       "tier_pushed": 30
-    },
-    "BMNR US|2026/10/07": {
-      "direction": "trim",
-      "tier_pushed": 8
     },
     "TSEM US|2026/10/15": {
       "direction": "trim",
@@ -245,11 +234,11 @@
     },
     "NTSK US|2026/11/27": {
       "direction": "add",
-      "tier_pushed": 15
+      "tier_pushed": 30
     },
     "PANW US|2026/11/19": {
       "direction": "add",
-      "tier_pushed": 15
+      "tier_pushed": 30
     },
     "NET US|2026/11/10": {
       "direction": "add",
@@ -266,6 +255,14 @@
     "JPM US|2026/11/11": {
       "direction": "trim",
       "tier_pushed": 8
+    },
+    "NET US|2026/11/12": {
+      "direction": "add",
+      "tier_pushed": 15
+    },
+    "NVDA US|2026/12/01": {
+      "direction": "trim",
+      "tier_pushed": 15
     }
   },
   "r4_rank": {},

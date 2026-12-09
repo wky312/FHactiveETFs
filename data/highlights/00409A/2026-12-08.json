@@ -1,0 +1,403 @@
+{
+  "date": "2026-12-08",
+  "scanned_at": "2026-12-09T14:19:16+08:00",
+  "config_snapshot": {
+    "r1": {
+      "min_daily_pct": 3.0,
+      "top_n_holdings": 10
+    },
+    "r2": {
+      "overweight_multiple": 2.0,
+      "overweight_min_weight_pct": 1.0,
+      "min_daily_pct": 5.0,
+      "new_high_lookback_days": 60,
+      "exclusive_score_multiplier": 1.5
+    },
+    "r3": {
+      "lookback_trading_days": 20,
+      "min_qty_change_pct": 10.0,
+      "min_weight_pct": 0.5,
+      "tiers_pct": [
+        8,
+        15,
+        30
+      ]
+    },
+    "r4": {
+      "streak_days": [
+        3,
+        5,
+        10
+      ],
+      "rank_top_n": 3,
+      "new_high_cooldown_trading_days": 5,
+      "benchmark_ticker": null
+    },
+    "r5": {
+      "streak_days": [
+        5,
+        10,
+        20
+      ],
+      "aum_milestone_billion_twd": 50,
+      "single_day_min_billion_twd": 1.0,
+      "peer_group": "overseas"
+    },
+    "scoring": {
+      "r3_multiplier": 2.0,
+      "r4_streak_multiplier": 3.0,
+      "r4_rank_multiplier": 10.0,
+      "r4_new_high_score": 15.0,
+      "r5_streak_multiplier": 2.0,
+      "r5_milestone_score": 12.0,
+      "r5_single_day_first_score": 10.0
+    }
+  },
+  "sources": {
+    "own_holdings": "ok",
+    "attr_supabase": "ok",
+    "twse_mis": "ok",
+    "yahoo": "ok",
+    "site_peer_performance": "ok",
+    "site_cumulative_return": "ok",
+    "peer_redemption": "ok"
+  },
+  "skipped_rules": [],
+  "candidates": [
+    {
+      "id": "R3-NTSK US-20261127-t30",
+      "rule": "R3",
+      "score": 61.12,
+      "selected": true,
+      "fact": "11/27 加碼的 Netskope Inc 至今 +30.6%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/27 加碼Netskope Inc，至今上漲 30.6%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "NTSK US",
+        "event_date": "2026-11-27",
+        "direction": "add",
+        "qty_change_pct": 111.1,
+        "weight_pct": 1.655,
+        "return_since_pct": 30.56,
+        "tier": 30
+      }
+    },
+    {
+      "id": "R3-PANW US-20261119-t30",
+      "rule": "R3",
+      "score": 60.48,
+      "selected": true,
+      "fact": "11/19 加碼的 Palo Alto Networks Inc 至今 +30.2%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/19 加碼Palo Alto Networks Inc，至今上漲 30.2%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "PANW US",
+        "event_date": "2026-11-19",
+        "direction": "add",
+        "qty_change_pct": 16.5,
+        "weight_pct": 3.403,
+        "return_since_pct": 30.24,
+        "tier": 30
+      }
+    },
+    {
+      "id": "R1-SPCX US-2026-12-08",
+      "rule": "R1",
+      "score": 36.46,
+      "selected": true,
+      "fact": "太空探索科技公司昨日 +5.41%，00409A 持股 6.74%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "昨日 太空探索科技公司（SPCX）上漲約 5.41%。\n00409A 自 8/27 首次買進，並於 11/9、11/12、11/13、11/16 加碼；截至 12/8 持有 154 張、占淨值 6.741%，報酬約 -6.1%。",
+      "data": {
+        "stockid": "SPCX US",
+        "pct_change": 5.41,
+        "weight_pct": 6.74,
+        "is_heaviest_among_universe": false,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R3-NET US-20261112-t15",
+      "rule": "R3",
+      "score": 36.11,
+      "selected": true,
+      "fact": "11/12 加碼的 Cloudflare公司 至今 +18.1%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/12 加碼Cloudflare公司，至今上漲 18.1%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "NET US",
+        "event_date": "2026-11-12",
+        "direction": "add",
+        "qty_change_pct": 18.6,
+        "weight_pct": 3.015,
+        "return_since_pct": 18.05,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-NVDA US-20261201-t15",
+      "rule": "R3",
+      "score": 33.96,
+      "selected": true,
+      "fact": "12/1 減碼 輝達公司，其後回跌 17.0%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 12/1 提前減碼輝達公司，隨後該股回跌 17.0%，成功避開損失。",
+      "data": {
+        "stockid": "NVDA US",
+        "event_date": "2026-12-01",
+        "direction": "trim",
+        "qty_change_pct": -13.0,
+        "weight_pct": 2.272,
+        "return_since_pct": -16.98,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-FROG US-20261124-t8",
+      "rule": "R3",
+      "score": 29.11,
+      "selected": false,
+      "fact": "11/24 加碼的 JFrog有限公司 至今 +14.6%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/24 加碼JFrog有限公司，至今上漲 14.6%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "FROG US",
+        "event_date": "2026-11-24",
+        "direction": "add",
+        "qty_change_pct": 12.3,
+        "weight_pct": 2.478,
+        "return_since_pct": 14.55,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R1-PLTR US-2026-12-08",
+      "rule": "R1",
+      "score": 26.63,
+      "selected": false,
+      "fact": "帕蘭提爾科技公司昨日 +3.86%，00409A 持股 6.9%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "昨日 帕蘭提爾科技公司（PLTR）上漲約 3.86%。\n00409A 自 8/20 首次買進，並於 8/28、8/31、9/1、9/4 加碼；截至 12/8 持有 115.5 張、占淨值 6.9%，報酬約 +2.4%。",
+      "data": {
+        "stockid": "PLTR US",
+        "pct_change": 3.86,
+        "weight_pct": 6.9,
+        "is_heaviest_among_universe": false,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R3-MRNA US-20261124-t8",
+      "rule": "R3",
+      "score": 25.77,
+      "selected": false,
+      "fact": "11/24 加碼的 莫德納公司 至今 +12.9%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/24 加碼莫德納公司，至今上漲 12.9%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "MRNA US",
+        "event_date": "2026-11-24",
+        "direction": "add",
+        "qty_change_pct": 28.2,
+        "weight_pct": 2.147,
+        "return_since_pct": 12.89,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R1-CRWD US-2026-12-08",
+      "rule": "R1",
+      "score": 21.94,
+      "selected": false,
+      "fact": "Crowdstrike控股公司昨日 +4.79%，00409A 持股 4.58%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "昨日 Crowdstrike控股公司（CRWD）上漲約 4.79%。\n00409A 自 8/31 首次買進，並於 9/1、9/14 加碼；截至 12/8 持有 55 張、占淨值 4.583%，報酬約 +13.9%。",
+      "data": {
+        "stockid": "CRWD US",
+        "pct_change": 4.79,
+        "weight_pct": 4.58,
+        "is_heaviest_among_universe": false,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R1-NTSK US-2026-12-08",
+      "rule": "R1",
+      "score": 21.64,
+      "selected": false,
+      "fact": "Netskope Inc昨日 +6.44%，00409A 持股 3.36%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "昨日 Netskope Inc（NTSK）上漲約 6.44%。\n00409A 自 11/23 首次買進，並於 11/27、12/3、12/7 加碼；截至 12/8 持有 279 張、占淨值 3.363%，報酬約 +24.4%。",
+      "data": {
+        "stockid": "NTSK US",
+        "pct_change": 6.44,
+        "weight_pct": 3.36,
+        "is_heaviest_among_universe": false,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R1-NET US-2026-12-08",
+      "rule": "R1",
+      "score": 20.53,
+      "selected": false,
+      "fact": "Cloudflare公司昨日 +3.78%，00409A 持股 5.43%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "昨日 Cloudflare公司（NET）上漲約 3.78%。\n00409A 自 8/28 首次買進，並於 11/13、11/16、11/23、12/3 加碼；截至 12/8 持有 44.592 張、占淨值 5.431%，報酬約 +23.3%。",
+      "data": {
+        "stockid": "NET US",
+        "pct_change": 3.78,
+        "weight_pct": 5.43,
+        "is_heaviest_among_universe": false,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R1-FROG US-2026-12-08",
+      "rule": "R1",
+      "score": 20.27,
+      "selected": false,
+      "fact": "JFrog有限公司昨日 +7.62%，00409A 持股 2.66%、為海外主動 ETF 觀測群 9 檔中持有最重",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "昨日 JFrog有限公司（FROG）上漲約 7.62%。\n00409A 自 11/13 首次買進，並於 11/19、11/20、11/23、11/24 加碼；截至 12/8 持有 68.5 張、占淨值 2.658%，報酬約 +8.8%。",
+      "data": {
+        "stockid": "FROG US",
+        "pct_change": 7.62,
+        "weight_pct": 2.66,
+        "is_heaviest_among_universe": true,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R3-FTNT US-20261207-t8",
+      "rule": "R3",
+      "score": 19.21,
+      "selected": false,
+      "fact": "12/7 加碼的 防特網公司 至今 +9.6%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 12/7 加碼防特網公司，至今上漲 9.6%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "FTNT US",
+        "event_date": "2026-12-07",
+        "direction": "add",
+        "qty_change_pct": 100.0,
+        "weight_pct": 0.556,
+        "return_since_pct": 9.6,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R1-PANW US-2026-12-08",
+      "rule": "R1",
+      "score": 18.01,
+      "selected": false,
+      "fact": "Palo Alto Networks Inc昨日 +3.51%，00409A 持股 5.13%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "昨日 Palo Alto Networks Inc（PANW）上漲約 3.51%。\n00409A 自 8/28 首次買進，並於 11/17、11/19、11/20、11/23 加碼；截至 12/8 持有 33.6 張、占淨值 5.128%，報酬約 +28.4%。",
+      "data": {
+        "stockid": "PANW US",
+        "pct_change": 3.51,
+        "weight_pct": 5.13,
+        "is_heaviest_among_universe": false,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R3-RBRK US-20261207-t8",
+      "rule": "R3",
+      "score": 16.87,
+      "selected": false,
+      "fact": "12/7 加碼的 Rubrik公司 至今 +8.4%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 12/7 加碼Rubrik公司，至今上漲 8.4%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "RBRK US",
+        "event_date": "2026-12-07",
+        "direction": "add",
+        "qty_change_pct": 125.0,
+        "weight_pct": 0.985,
+        "return_since_pct": 8.44,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-OKTA US-20261119-t8",
+      "rule": "R3",
+      "score": 16.07,
+      "selected": false,
+      "fact": "11/19 加碼的 Okta公司 至今 +8.0%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/19 加碼Okta公司，至今上漲 8.0%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "OKTA US",
+        "event_date": "2026-11-19",
+        "direction": "add",
+        "qty_change_pct": 32.0,
+        "weight_pct": 2.269,
+        "return_since_pct": 8.03,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-REGN US-20261125-t8",
+      "rule": "R3",
+      "score": 16.01,
+      "selected": false,
+      "fact": "11/25 加碼的 Regeneron Pharmaceuticals In 至今 +8.0%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/25 加碼Regeneron Pharmaceuticals In，至今上漲 8.0%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "REGN US",
+        "event_date": "2026-11-25",
+        "direction": "add",
+        "qty_change_pct": 100.0,
+        "weight_pct": 1.315,
+        "return_since_pct": 8.01,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R2-RBRK US-2026-12-08",
+      "rule": "R2",
+      "score": 12.41,
+      "selected": false,
+      "fact": "獨門持股 Rubrik公司昨日 +8.44%（00409A 權重 0.98%，其他海外主動 ETF 皆未持有）",
+      "angle": "獨門股發威：別人沒有的上漲",
+      "draft": "昨日 Rubrik公司（RBRK）上漲約 8.44%。\n00409A 自 12/4 首次買進，並於 12/7 加碼；截至 12/8 持有 27 張、占淨值 1.048%，報酬約 +2.6%。",
+      "data": {
+        "stockid": "RBRK US",
+        "pct_change": 8.44,
+        "weight_pct": 0.98,
+        "exclusive": true,
+        "new_high": false,
+        "others_max_weight": null
+      }
+    },
+    {
+      "id": "R2-REGN US-2026-12-08",
+      "rule": "R2",
+      "score": 7.2,
+      "selected": false,
+      "fact": "獨門持股 Regeneron Pharmaceuticals In創 60 日新高（00409A 權重 0.96%，其他海外主動 ETF 皆未持有）",
+      "angle": "獨門股發威：別人沒有的上漲",
+      "draft": "昨日 Regeneron Pharmaceuticals In（REGN）創 60 日新高。\n00409A 自 11/25 首次買進，並於 12/7、12/8 加碼；截至 12/8 持有 4.4 張、占淨值 1.511%，報酬約 +5.3%。",
+      "data": {
+        "stockid": "REGN US",
+        "pct_change": 2.44,
+        "weight_pct": 0.96,
+        "exclusive": true,
+        "new_high": true,
+        "others_max_weight": null
+      }
+    }
+  ],
+  "push": {
+    "attempted": true,
+    "sent": true,
+    "reason": null,
+    "message_chars": 649,
+    "line_status": 200,
+    "candidate_count": 19,
+    "selected_count": 5
+  }
+}
