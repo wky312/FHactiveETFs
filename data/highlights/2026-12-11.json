@@ -1,0 +1,253 @@
+{
+  "date": "2026-12-11",
+  "scanned_at": "2026-12-11T06:07:02+08:00",
+  "config_snapshot": {
+    "r1": {
+      "min_daily_pct": 3.0,
+      "top_n_holdings": 10
+    },
+    "r2": {
+      "overweight_multiple": 2.0,
+      "overweight_min_weight_pct": 1.0,
+      "min_daily_pct": 5.0,
+      "new_high_lookback_days": 60,
+      "exclusive_score_multiplier": 1.5
+    },
+    "r3": {
+      "lookback_trading_days": 20,
+      "min_qty_change_pct": 10.0,
+      "min_weight_pct": 0.5,
+      "tiers_pct": [
+        8,
+        15,
+        30
+      ]
+    },
+    "r4": {
+      "streak_days": [
+        3,
+        5,
+        10
+      ],
+      "rank_top_n": 3,
+      "new_high_cooldown_trading_days": 5,
+      "benchmark_ticker": "0050"
+    },
+    "r5": {
+      "streak_days": [
+        5,
+        10,
+        20
+      ],
+      "aum_milestone_billion_twd": 50,
+      "single_day_min_billion_twd": 1.0,
+      "peer_group": "tw_active"
+    },
+    "scoring": {
+      "r3_multiplier": 2.0,
+      "r4_streak_multiplier": 3.0,
+      "r4_rank_multiplier": 10.0,
+      "r4_new_high_score": 15.0,
+      "r5_streak_multiplier": 2.0,
+      "r5_milestone_score": 12.0,
+      "r5_single_day_first_score": 10.0
+    }
+  },
+  "sources": {
+    "own_holdings": "stale",
+    "attr_supabase": "ok",
+    "twse_mis": "ok",
+    "yahoo": "ok",
+    "site_peer_performance": "ok",
+    "site_cumulative_return": "ok",
+    "peer_redemption": "ok"
+  },
+  "skipped_rules": [],
+  "candidates": [
+    {
+      "id": "R1-2454-2026-12-11",
+      "rule": "R1",
+      "score": 42.37,
+      "selected": true,
+      "fact": "聯發科技今日 +5.27%，00991A 持股 8.04%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "聯發科技大漲 5.27%，00991A 以 8.04% 持股重倉布局，經理人重押命中。",
+      "data": {
+        "stockid": "2454",
+        "pct_change": 5.27,
+        "weight_pct": 8.04,
+        "is_heaviest_among_universe": false,
+        "universe_size": 20
+      }
+    },
+    {
+      "id": "R3-3026-20261203-t8",
+      "rule": "R3",
+      "score": 29.38,
+      "selected": true,
+      "fact": "12/3 減碼 禾伸堂企，其後回跌 14.7%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 12/3 提前減碼禾伸堂企，隨後該股回跌 14.7%，成功避開損失。",
+      "data": {
+        "stockid": "3026",
+        "event_date": "2026-12-03",
+        "direction": "trim",
+        "qty_change_pct": -53.1,
+        "weight_pct": 0.526,
+        "return_since_pct": -14.69,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-2345-20261125-t8",
+      "rule": "R3",
+      "score": 29.36,
+      "selected": true,
+      "fact": "11/25 加碼的 智邦科技 至今 +14.7%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/25 加碼智邦科技，至今上漲 14.7%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "2345",
+        "event_date": "2026-11-25",
+        "direction": "add",
+        "qty_change_pct": 45.5,
+        "weight_pct": 1.366,
+        "return_since_pct": 14.68,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-2881-20261130-t8",
+      "rule": "R3",
+      "score": 25.53,
+      "selected": true,
+      "fact": "11/30 減碼 富邦金融，其後回跌 12.8%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/30 提前減碼富邦金融，隨後該股回跌 12.8%，成功避開損失。",
+      "data": {
+        "stockid": "2881",
+        "event_date": "2026-11-30",
+        "direction": "trim",
+        "qty_change_pct": -65.1,
+        "weight_pct": 0.69,
+        "return_since_pct": -12.77,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-6805-20261130-t8",
+      "rule": "R3",
+      "score": 24.72,
+      "selected": true,
+      "fact": "11/30 減碼 富世達股，其後回跌 12.4%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/30 提前減碼富世達股，隨後該股回跌 12.4%，成功避開損失。",
+      "data": {
+        "stockid": "6805",
+        "event_date": "2026-11-30",
+        "direction": "trim",
+        "qty_change_pct": -26.7,
+        "weight_pct": 0.571,
+        "return_since_pct": -12.36,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-2891-20261130-t8",
+      "rule": "R3",
+      "score": 24.71,
+      "selected": false,
+      "fact": "11/30 減碼 中國信託，其後回跌 12.4%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/30 提前減碼中國信託，隨後該股回跌 12.4%，成功避開損失。",
+      "data": {
+        "stockid": "2891",
+        "event_date": "2026-11-30",
+        "direction": "trim",
+        "qty_change_pct": -65.6,
+        "weight_pct": 0.69,
+        "return_since_pct": -12.35,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R1-1303-2026-12-11",
+      "rule": "R1",
+      "score": 21.44,
+      "selected": false,
+      "fact": "南亞塑膠今日 +3.35%，00991A 持股 6.4%、為全市場 20 檔主動 ETF中持有最重",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "南亞塑膠大漲 3.35%，00991A 以 6.4% 持股居全市場主動 ETF之冠，經理人重押命中。",
+      "data": {
+        "stockid": "1303",
+        "pct_change": 3.35,
+        "weight_pct": 6.4,
+        "is_heaviest_among_universe": true,
+        "universe_size": 20
+      }
+    },
+    {
+      "id": "R3-3529-20261208-t8",
+      "rule": "R3",
+      "score": 18.31,
+      "selected": false,
+      "fact": "12/8 加碼的 力旺電子 至今 +9.2%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 12/8 加碼力旺電子，至今上漲 9.2%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "3529",
+        "event_date": "2026-12-08",
+        "direction": "add",
+        "qty_change_pct": 328.6,
+        "weight_pct": 1.556,
+        "return_since_pct": 9.15,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-2408-20261202-t8",
+      "rule": "R3",
+      "score": 18.18,
+      "selected": false,
+      "fact": "12/2 減碼 南亞科技，其後回跌 9.1%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 12/2 提前減碼南亞科技，隨後該股回跌 9.1%，成功避開損失。",
+      "data": {
+        "stockid": "2408",
+        "event_date": "2026-12-02",
+        "direction": "trim",
+        "qty_change_pct": -57.0,
+        "weight_pct": 0.55,
+        "return_since_pct": -9.09,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-2882-20261130-t8",
+      "rule": "R3",
+      "score": 17.03,
+      "selected": false,
+      "fact": "11/30 減碼 國泰金融，其後回跌 8.5%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/30 提前減碼國泰金融，隨後該股回跌 8.5%，成功避開損失。",
+      "data": {
+        "stockid": "2882",
+        "event_date": "2026-11-30",
+        "direction": "trim",
+        "qty_change_pct": -65.1,
+        "weight_pct": 0.687,
+        "return_since_pct": -8.52,
+        "tier": 8
+      }
+    }
+  ],
+  "push": {
+    "attempted": true,
+    "sent": true,
+    "reason": null,
+    "message_chars": 506,
+    "line_status": 200,
+    "candidate_count": 10,
+    "selected_count": 5
+  }
+}
