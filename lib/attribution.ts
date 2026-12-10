@@ -24,7 +24,8 @@ const EXTRA_FUNDS: { ticker: string; name: string; fundId: string }[] = [
   { ticker: '00410A', name: '主動永豐科技趨勢', fundId: '00410A' },   // 2026-07-28 掛牌，存檔自 2026-10-02
   { ticker: '00418A', name: '主動復華台灣新星', fundId: 'ETF27' },    // 2026-11-11 掛牌，存檔自 2026-10-30
   { ticker: '00413A', name: '主動玉山關鍵科技', fundId: '00413A' },   // 2026-11-11 掛牌；排程開跑後才有存檔（沒存檔時不列出）
-  { ticker: '00416A', name: '主動台新臺灣中小', fundId: '00416A' },   // 2026-11-03 掛牌；同上
+  { ticker: '00416A', name: '主動台新臺灣中小', fundId: '00416A' },
+  { ticker: '00419A', name: '主動施羅德AI台股', fundId: '00419A' },   // 2026-11-26 掛牌；同上   // 2026-11-03 掛牌；同上
 ];
 
 const PAGE = 1000;

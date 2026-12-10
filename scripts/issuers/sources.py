@@ -743,3 +743,50 @@ def esun(ticker: str, date: str | None = None) -> list[dict]:
                 continue
             out.append(mk_row(ddate, sid, row[1], row[2], row[3]))
     return _filter_tw(out)
+
+
+# ---------------------------------------------------------------------------
+# 施羅德（00419A，2026-11-26 掛牌）：官網基金中心是 FE fundinfo（isgdigital）的前端，
+# 持股走 GET /api/v1/getEtfPcfAndFundHoldings?isin=…&externalId=…（JSON，值是 HTML 片段 + entity 編碼）。
+# fxPcfSubscriptionRedemptionSection.holdings.groups 裡 title=="股票" 那組，
+# 列為 [代號(6223.TWO/2330.TW), 名稱, 股數, 總金額, 權重(%)]。資料日取 netAssets 的 asOfDate（DD.MM.YYYY）。
+# 只有最新一天。2026-12-10 實測（瀏覽器）。
+# ---------------------------------------------------------------------------
+_SCHRODERS_FUND = {"00419A": ("TW00000419A3", "SCHDR_F00002KHVY")}
+
+
+def _strip_html(v) -> str:
+    import html as _html
+    return _html.unescape(re.sub(r"<[^>]+>", "", str(v or ""))).strip()
+
+
+@register("00419A")
+def schroders(ticker: str, date: str | None = None) -> list[dict]:
+    import html as _html
+    isin, ext = _SCHRODERS_FUND[ticker]
+    s = _session("https://www.schroders.com/")
+    res = _get(s, "https://fev2-vite.schdr.eu-central-1.isgdigital.com/api/v1/getEtfPcfAndFundHoldings",
+               params={"isin": isin, "externalId": ext, "location": "tw", "channel": "etf", "language": "zh-tw"},
+               timeout=30)
+    res.raise_for_status()
+    sec = (res.json() or {}).get("fxPcfSubscriptionRedemptionSection") or {}
+    ddate = ""
+    for it in ((sec.get("subscriptionRedemption") or {}).get("items") or []):
+        if it.get("attribute") == "netAssets":
+            m = re.match(r"(\d{1,2})\.(\d{1,2})\.(\d{4})", str(it.get("asOfDate") or ""))
+            if m:
+                ddate = f"{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1)):02d}"
+    ddate = ddate or today_tpe()
+    out = []
+    for g in ((sec.get("holdings") or {}).get("groups") or []):
+        if _html.unescape(str(g.get("title") or "")).strip() != "股票":
+            continue
+        for row in g.get("rows") or []:
+            if len(row) < 5:
+                continue
+            sid = _strip_html(row[0]).split(".")[0].upper()
+            if not is_tw_stock(sid):
+                continue
+            out.append(mk_row(ddate, sid, _strip_html(row[1]), _strip_html(row[2]),
+                              _strip_html(row[4]).rstrip("%")))
+    return _filter_tw(out)

@@ -56,6 +56,9 @@ export const BENEFICIARY_TICKERS: BeneficiaryTicker[] = [
   { ticker: '00407A', name: '主動凱基台灣',     group: 'tw' },
   { ticker: '00408A', name: '主動第一金優股息', group: 'tw' },
   { ticker: '00415A', name: '主動群益核心50',   group: 'tw' },
+  { ticker: '00416A', name: '主動台新臺灣中小', group: 'tw' },
+  { ticker: '00413A', name: '主動玉山關鍵科技', group: 'tw' },
+  { ticker: '00419A', name: '主動施羅德AI台股', group: 'tw' },
   { ticker: '00983A', name: '主動中信ARK創新',   group: 'overseas' },
   { ticker: '00986A', name: '主動台新全球龍頭', group: 'overseas' },
   { ticker: '00988A', name: '主動統一全球創新', group: 'overseas' },
@@ -66,6 +69,9 @@ export const BENEFICIARY_TICKERS: BeneficiaryTicker[] = [
   { ticker: '00402A', name: '主動安聯美國科技', group: 'overseas' },
   { ticker: '00409A', name: '主動復華全球50',   group: 'overseas' },
   { ticker: '00411A', name: '主動統一前沿科技', group: 'overseas' },
+  { ticker: '00420A', name: '主動野村亞洲科技', group: 'overseas' },
+  { ticker: '00421A', name: '主動摩根日本鑫收', group: 'overseas' },
+  { ticker: '00422A', name: '主動摩根歐洲鑫收', group: 'overseas' },
 ];
 
 export interface RawRow { date: string; level: number; people: number; units: number; pct: number }
