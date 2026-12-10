@@ -44,6 +44,10 @@ export const TW_ACTIVE_FUNDS: OverseasFundConfig[] = [
   { ticker: '00408A', name: '主動第一金優股息', source: 'cmoney',  fundId: '00408A' },
   { ticker: '00410A', name: '主動永豐科技趨勢', source: 'cmoney',  fundId: '00410A' },
   { ticker: '00415A', name: '主動群益核心50',   source: 'cmoney',  fundId: '00415A' },
+  // 2026-12 補：持股由 data/holdings/<代號>.json 存檔提供（台新/玉山/施羅德官網，scripts/update_holdings.py）
+  { ticker: '00416A', name: '主動台新臺灣中小', source: 'cmoney',  fundId: '00416A' },
+  { ticker: '00413A', name: '主動玉山關鍵科技', source: 'cmoney',  fundId: '00413A' },
+  { ticker: '00419A', name: '主動施羅德AI台股', source: 'cmoney',  fundId: '00419A' },
 ];
 
 export function listTwActiveFunds(): { ticker: string; name: string }[] {

@@ -38,6 +38,10 @@ export const PEER_GROUPS: Record<string, { label: string; items: PeerItem[] }> =
       { ticker: '00408A', yfTicker: '00408A.TW', name: '主動第一金優股息' },
       { ticker: '00410A', yfTicker: '00410A.TW', name: '主動永豐科技趨勢' },
       { ticker: '00415A', yfTicker: '00415A.TW', name: '主動群益核心50' },
+      // 2026-12 補：11 月新掛牌（皆上市 → .TW）
+      { ticker: '00416A', yfTicker: '00416A.TW', name: '主動台新臺灣中小' },
+      { ticker: '00413A', yfTicker: '00413A.TW', name: '主動玉山關鍵科技' },
+      { ticker: '00419A', yfTicker: '00419A.TW', name: '主動施羅德AI台股' },
       { ticker: '0050',   yfTicker: '0050.TW',   name: '元大台灣50',   benchmark: true },
       { ticker: '^TWII',  yfTicker: '^TWII',     name: '台灣加權指數', benchmark: true },
       { ticker: '^TWOII', yfTicker: '^TWOII',    name: '台灣OTC指數',  benchmark: true },
@@ -59,6 +63,10 @@ export const PEER_GROUPS: Record<string, { label: string; items: PeerItem[] }> =
       { ticker: '00411A', yfTicker: '00411A.TWO', name: '主動統一前沿科技' },
       // 2026/10/13 掛牌，**上市**（證交所公告）→ Yahoo 用 .TW
       { ticker: '00412A', yfTicker: '00412A.TW', name: '主動安聯亞半導體' },
+      // 2026-12 補：00420A 亞洲科技（11/19）、摩根日本/歐洲鑫收（12/9），皆上市 → .TW
+      { ticker: '00420A', yfTicker: '00420A.TW', name: '主動野村亞洲科技' },
+      { ticker: '00421A', yfTicker: '00421A.TW', name: '主動摩根日本鑫收' },
+      { ticker: '00422A', yfTicker: '00422A.TW', name: '主動摩根歐洲鑫收' },
       /* 美股對照組。要「還原權息」就得挑對 Yahoo 代號——一般指數（^IXIC/^GSPC）是價格指數，
          adjClose 等於 close、配息完全沒算進去，所以改用官方總報酬指數：
            ^XCMP    = NASDAQ Composite Total Return

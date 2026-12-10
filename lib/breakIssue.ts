@@ -50,6 +50,12 @@ export const BREAK_ISSUE_FUNDS: BreakIssueFund[] = [
   { ticker: '00409A', name: '主動復華全球50',       issuer: '復華',   yfTicker: '00409A.TW',  listDate: '2026-09-02', issuePrice: 10 },
   { ticker: '00410A', name: '主動永豐科技趨勢',     issuer: '永豐',   yfTicker: '00410A.TW',  listDate: '2026-07-28', issuePrice: 10 },
   { ticker: '00411A', name: '主動統一前沿科技',     issuer: '統一',   yfTicker: '00411A.TWO', listDate: '2026-08-26', issuePrice: 10, tpex: true },
+  { ticker: '00416A', name: '主動台新臺灣中小', issuer: '台新', yfTicker: '00416A.TW', listDate: '2026-11-03', issuePrice: 10 },
+  { ticker: '00413A', name: '主動玉山關鍵科技', issuer: '玉山', yfTicker: '00413A.TW', listDate: '2026-11-11', issuePrice: 10 },
+  { ticker: '00419A', name: '主動施羅德AI台股', issuer: '施羅德', yfTicker: '00419A.TW', listDate: '2026-11-26', issuePrice: 10 },
+  { ticker: '00420A', name: '主動野村亞洲科技', issuer: '野村', yfTicker: '00420A.TW', listDate: '2026-11-19', issuePrice: 10 },
+  { ticker: '00421A', name: '主動摩根日本鑫收', issuer: '摩根', yfTicker: '00421A.TW', listDate: '2026-12-09', issuePrice: 10 },
+  { ticker: '00422A', name: '主動摩根歐洲鑫收', issuer: '摩根', yfTicker: '00422A.TW', listDate: '2026-12-09', issuePrice: 10 },
 ];
 
 export type BreakIssueStatus = 'above' | 'below' | 'never';
