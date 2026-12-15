@@ -1,0 +1,239 @@
+{
+  "date": "2026-12-15",
+  "scanned_at": "2026-12-15T10:59:08+08:00",
+  "config_snapshot": {
+    "r1": {
+      "min_daily_pct": 3.0,
+      "top_n_holdings": 10
+    },
+    "r2": {
+      "overweight_multiple": 2.0,
+      "overweight_min_weight_pct": 1.0,
+      "min_daily_pct": 5.0,
+      "new_high_lookback_days": 60,
+      "exclusive_score_multiplier": 1.5
+    },
+    "r3": {
+      "lookback_trading_days": 20,
+      "min_qty_change_pct": 10.0,
+      "min_weight_pct": 0.5,
+      "tiers_pct": [
+        8,
+        15,
+        30
+      ]
+    },
+    "r4": {
+      "streak_days": [
+        3,
+        5,
+        10
+      ],
+      "rank_top_n": 3,
+      "new_high_cooldown_trading_days": 5,
+      "benchmark_ticker": null
+    },
+    "r5": {
+      "streak_days": [
+        5,
+        10,
+        20
+      ],
+      "aum_milestone_billion_twd": 50,
+      "single_day_min_billion_twd": 1.0,
+      "peer_group": "overseas"
+    },
+    "scoring": {
+      "r3_multiplier": 2.0,
+      "r4_streak_multiplier": 3.0,
+      "r4_rank_multiplier": 10.0,
+      "r4_new_high_score": 15.0,
+      "r5_streak_multiplier": 2.0,
+      "r5_milestone_score": 12.0,
+      "r5_single_day_first_score": 10.0
+    }
+  },
+  "sources": {
+    "own_holdings": "stale",
+    "attr_supabase": "ok",
+    "twse_mis": "ok",
+    "yahoo": "ok",
+    "site_peer_performance": "ok",
+    "site_cumulative_return": "ok",
+    "peer_redemption": "ok"
+  },
+  "skipped_rules": [],
+  "candidates": [
+    {
+      "id": "R3-8046-20261117-t30",
+      "rule": "R3",
+      "score": 76.01,
+      "selected": true,
+      "fact": "11/17 減碼 南亞電路，其後回跌 38.0%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/17 提前減碼南亞電路，隨後該股回跌 38.0%，成功避開損失。",
+      "data": {
+        "stockid": "8046",
+        "event_date": "2026-11-17",
+        "direction": "trim",
+        "qty_change_pct": -100.0,
+        "weight_pct": 2.456,
+        "return_since_pct": -38.01,
+        "tier": 30
+      }
+    },
+    {
+      "id": "R3-1303-20261119-t15",
+      "rule": "R3",
+      "score": 31.95,
+      "selected": true,
+      "fact": "11/19 減碼 南亞塑膠，其後回跌 16.0%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/19 提前減碼南亞塑膠，隨後該股回跌 16.0%，成功避開損失。",
+      "data": {
+        "stockid": "1303",
+        "event_date": "2026-11-19",
+        "direction": "trim",
+        "qty_change_pct": -100.0,
+        "weight_pct": 1.81,
+        "return_since_pct": -15.97,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-2454-20261203-t15",
+      "rule": "R3",
+      "score": 30.54,
+      "selected": true,
+      "fact": "12/3 減碼 聯發科技，其後回跌 15.3%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 12/3 提前減碼聯發科技，隨後該股回跌 15.3%，成功避開損失。",
+      "data": {
+        "stockid": "2454",
+        "event_date": "2026-12-03",
+        "direction": "trim",
+        "qty_change_pct": -32.1,
+        "weight_pct": 3.079,
+        "return_since_pct": -15.27,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-2885-20261119-t8",
+      "rule": "R3",
+      "score": 21.2,
+      "selected": true,
+      "fact": "11/19 減碼 元大金融，其後回跌 10.6%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/19 提前減碼元大金融，隨後該股回跌 10.6%，成功避開損失。",
+      "data": {
+        "stockid": "2885",
+        "event_date": "2026-11-19",
+        "direction": "trim",
+        "qty_change_pct": -100.0,
+        "weight_pct": 1.354,
+        "return_since_pct": -10.6,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-3037-20261117-t8",
+      "rule": "R3",
+      "score": 21.04,
+      "selected": true,
+      "fact": "11/17 減碼 欣興電子，其後回跌 10.5%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/17 提前減碼欣興電子，隨後該股回跌 10.5%，成功避開損失。",
+      "data": {
+        "stockid": "3037",
+        "event_date": "2026-11-17",
+        "direction": "trim",
+        "qty_change_pct": -100.0,
+        "weight_pct": 1.338,
+        "return_since_pct": -10.52,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-3017-20261117-t8",
+      "rule": "R3",
+      "score": 19.03,
+      "selected": false,
+      "fact": "11/17 減碼 奇鋐科技，其後回跌 9.5%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/17 提前減碼奇鋐科技，隨後該股回跌 9.5%，成功避開損失。",
+      "data": {
+        "stockid": "3017",
+        "event_date": "2026-11-17",
+        "direction": "trim",
+        "qty_change_pct": -35.9,
+        "weight_pct": 4.87,
+        "return_since_pct": -9.51,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-9983 JP-20261130-t8",
+      "rule": "R3",
+      "score": 18.37,
+      "selected": false,
+      "fact": "11/30 減碼 迅銷有限公司，其後回跌 9.2%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/30 提前減碼迅銷有限公司，隨後該股回跌 9.2%，成功避開損失。",
+      "data": {
+        "stockid": "9983 JP",
+        "event_date": "2026-11-30",
+        "direction": "trim",
+        "qty_change_pct": -42.9,
+        "weight_pct": 1.273,
+        "return_since_pct": -9.19,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-6223-20261208-t8",
+      "rule": "R3",
+      "score": 17.99,
+      "selected": false,
+      "fact": "12/8 減碼 旺矽科技，其後回跌 9.0%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 12/8 提前減碼旺矽科技，隨後該股回跌 9.0%，成功避開損失。",
+      "data": {
+        "stockid": "6223",
+        "event_date": "2026-12-08",
+        "direction": "trim",
+        "qty_change_pct": -100.0,
+        "weight_pct": 0.67,
+        "return_since_pct": -8.99,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-6857 JP-20261208-t8",
+      "rule": "R3",
+      "score": 16.19,
+      "selected": false,
+      "fact": "12/8 減碼 愛德萬測試，其後回跌 8.1%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 12/8 提前減碼愛德萬測試，隨後該股回跌 8.1%，成功避開損失。",
+      "data": {
+        "stockid": "6857 JP",
+        "event_date": "2026-12-08",
+        "direction": "trim",
+        "qty_change_pct": -100.0,
+        "weight_pct": 1.028,
+        "return_since_pct": -8.1,
+        "tier": 8
+      }
+    }
+  ],
+  "push": {
+    "attempted": true,
+    "sent": true,
+    "reason": null,
+    "message_chars": 497,
+    "line_status": 200,
+    "candidate_count": 9,
+    "selected_count": 5
+  }
+}

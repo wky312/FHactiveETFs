@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11T07:40:20+08:00",
+  "updated_at": "2026-12-15T10:59:08+08:00",
   "pushed_dates": [
     "2026-10-07",
     "2026-10-08",
@@ -32,21 +32,10 @@
     "2026-12-04",
     "2026-12-08",
     "2026-12-10",
-    "2026-12-11"
+    "2026-12-11",
+    "2026-12-15"
   ],
   "r3_events": {
-    "6981 JP|2026/10/13": {
-      "direction": "trim",
-      "tier_pushed": 30
-    },
-    "5274|2026/10/08": {
-      "direction": "trim",
-      "tier_pushed": 30
-    },
-    "2454|2026/10/13": {
-      "direction": "trim",
-      "tier_pushed": 15
-    },
     "6976 JP|2026/10/20": {
       "direction": "trim",
       "tier_pushed": 15
@@ -60,10 +49,6 @@
       "tier_pushed": 30
     },
     "6505|2026/10/22": {
-      "direction": "trim",
-      "tier_pushed": 15
-    },
-    "6805|2026/10/08": {
       "direction": "trim",
       "tier_pushed": 15
     },
@@ -90,10 +75,6 @@
     "3026|2026/11/04": {
       "direction": "trim",
       "tier_pushed": 15
-    },
-    "6805|2026/10/12": {
-      "direction": "trim",
-      "tier_pushed": 8
     },
     "8996|2026/11/09": {
       "direction": "add",
@@ -156,6 +137,22 @@
       "tier_pushed": 8
     },
     "2454|2026/12/03": {
+      "direction": "trim",
+      "tier_pushed": 15
+    },
+    "8046|2026/11/17": {
+      "direction": "trim",
+      "tier_pushed": 30
+    },
+    "1303|2026/11/19": {
+      "direction": "trim",
+      "tier_pushed": 15
+    },
+    "2885|2026/11/19": {
+      "direction": "trim",
+      "tier_pushed": 8
+    },
+    "3037|2026/11/17": {
       "direction": "trim",
       "tier_pushed": 8
     }
