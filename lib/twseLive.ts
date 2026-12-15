@@ -10,9 +10,18 @@ export interface TwseLiveQuote {
   prevClose: number | null;  // 昨收（y）
   date: string | null;       // 交易日 'YYYY-MM-DD'
   asOf: string | null;       // 報價時間 ISO 字串（來自 tlong，毫秒時間戳）
+  /** 最佳一檔買價／賣價（b、a 第一筆）。這一刻沒有成交（z='-'）時可拿買賣中價當參考價。 */
+  bid?: number | null;
+  ask?: number | null;
 }
 
 import { isAcceptableMisDate } from './twseCalendar';
+
+/** MIS 的五檔報價格式 '6.6300_6.6200_…_'，取第一檔；0 或缺值（市價單、無掛單）回 null */
+function firstPx(v: unknown): number | null {
+  const n = parseFloat(String(v ?? '').split('_')[0]);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
 
 export async function fetchTwseLive(codes: string[]): Promise<Map<string, TwseLiveQuote>> {
   const map = new Map<string, TwseLiveQuote>();
@@ -47,6 +56,8 @@ export async function fetchTwseLive(codes: string[]): Promise<Map<string, TwseLi
         prevClose: Number.isNaN(y) ? null : y,
         date:      iso,
         asOf:      x.tlong ? new Date(Number(x.tlong)).toISOString() : null,
+        bid:       firstPx(x.b),
+        ask:       firstPx(x.a),
       });
     }
   } catch {

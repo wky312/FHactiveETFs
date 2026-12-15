@@ -17,7 +17,7 @@ import { OVERSEAS_FUNDS } from './overseasFunds';
 import { buildOverseasDayMap, isCashLike, canonOf } from './overseasAttribution';
 import { resolveYfTicker, stockidToYfTicker, getSuffixCountry, TW_BARE_CODE } from './exchangeMap';
 import { currencyForStockid } from './fx';
-import { fetchTwseLive } from './twseLive';
+import { fetchTwseLive, TwseLiveQuote } from './twseLive';
 import { yf } from './marketCalendar/sources/yahoo';
 import { BUILTIN_GROUPS_OVERSEAS } from './sectorGroupsOverseas';
 import { canonicalCode } from './sectorExposure';
@@ -171,6 +171,27 @@ async function fetchFhtrustNav(ticker: string): Promise<LiveNav | null> {
   } catch { return null; }
 }
 
+/* ── 台股現價：MIS 的 z 只有「這一刻有成交」才有值，常常是 '-' ──
+   依序取：這次的成交價 → 同一交易日上一次看到的成交價 → 最佳買賣中價 → 昨收（＝還沒開出）。
+   不能直接退昨收，否則每隔幾秒就有幾檔股票的漲跌掉回 0%，貢獻跟著亂跳。 */
+const _lastTrade = new Map<string, { date: string; px: number }>();
+const _lastMis = new Map<string, { ts: number; m: Map<string, TwseLiveQuote> }>();
+function misPrice(code: string, t: TwseLiveQuote): number | null {
+  // MIS 的 trade.z 可能是好幾分鐘前的成交（實測 2330 在 09:07 還掛著 09:03 的成交價）；
+  // 若它已經跑出目前最佳買賣價之外，代表過時了，改用買賣中價。
+  if (t.price != null && t.price > 0 && t.bid && t.ask && (t.price < t.bid || t.price > t.ask)) {
+    return (t.bid + t.ask) / 2;
+  }
+  if (t.price != null && t.price > 0) {
+    if (t.date) _lastTrade.set(code, { date: t.date, px: t.price });
+    return t.price;
+  }
+  const last = _lastTrade.get(code);
+  if (last && last.date === t.date) return last.px;
+  if (t.bid && t.ask) return (t.bid + t.ask) / 2;
+  return t.prevClose ?? null;
+}
+
 /* ── 快取：持股 10 分鐘、整份結果 5 秒 ── */
 const HOLD_TTL = 10 * 60 * 1000, RES_TTL = 5 * 1000; // 前端最快每 10 秒刷新；5 秒共用快取避免多人同時開時重複打報價源
 const _hold = new Map<string, { ts: number; date: string; rows: { id: string; raw: string; name: string; weight: number }[]; cash: number }>();
@@ -225,7 +246,13 @@ export async function computeLiveContribution(fund: string, refresh = false): Pr
 
   const [mis, yq, sectors, nav] = await Promise.all([
     fetchTwseLive([...meta.filter(m => m.isTw).map(m => m.twCode), ticker])
-      .then(m => (m.size ? m : fetchTwseLive([...meta.filter(x => x.isTw).map(x => x.twCode), ticker]))),
+      .then(m => (m.size ? m : fetchTwseLive([...meta.filter(x => x.isTw).map(x => x.twCode), ticker])))
+      .then(m => {
+        // MIS 偶爾整批被擋（回安全性頁面）：2 分鐘內沿用上一次成功的報價，不要讓台股整批消失或掉回 Yahoo 延遲價
+        if (m.size) { _lastMis.set(ticker, { ts: Date.now(), m }); return m; }
+        const prev = _lastMis.get(ticker);
+        return prev && Date.now() - prev.ts < 120_000 ? prev.m : m;
+      }),
     yahooQuotes([
       ...meta.flatMap(m => (m.isTw ? [m.yfTicker, m.fallback ?? ''] : [m.yfTicker])).filter(Boolean),
       ...ccys.map(fxSym), fundYf,
@@ -246,8 +273,9 @@ export async function computeLiveContribution(fund: string, refresh = false): Pr
     let state: 'open' | 'closed' = 'closed', source: LiveStock['source'] = null;
     if (m.isTw) {
       const t = mis.get(m.twCode);
-      if (t && t.prevClose && t.prevClose > 0) {
-        price = t.price ?? t.prevClose; prevClose = t.prevClose; time = t.asOf; state = twState(t.date); source = 'MIS';
+      const px = t ? misPrice(m.twCode, t) : null;
+      if (t && px != null && t.prevClose && t.prevClose > 0) {
+        price = px; prevClose = t.prevClose; time = t.asOf; state = twState(t.date); source = 'MIS';
       }
     }
     if (price == null) {
@@ -293,19 +321,21 @@ export async function computeLiveContribution(fund: string, refresh = false): Pr
     e.weight += s.weight; e.contrib += s.contrib; sc.set(s.sector, e);
   }
 
-  // ETF 自己的市價：MIS 優先，其次 Yahoo
+  // ETF 自己的市價：證交所 MIS → 復華官網市價 → Yahoo（只收今天的報價）。
+  // ⚠ 2026-12-15 開盤實測：MIS 這一刻沒成交（z='-'）時舊版直接退 Yahoo，而 Yahoo 台股盤初還是
+  //   「昨天收盤 vs 前天收盤」，畫面就在今天價和昨天價之間來回跳、看起來像沒在動。
   let etf: LiveContributionResult['etf'] = null;
   const em = mis.get(ticker);
-  if (em && em.prevClose && em.price) {
-    etf = { price: em.price, prevClose: em.prevClose, chg: (em.price / em.prevClose - 1) * 100, time: em.asOf, source: 'MIS' };
+  const emPx = em ? misPrice(ticker, em) : null;
+  if (em && em.prevClose && emPx != null) {
+    etf = { price: emPx, prevClose: em.prevClose, chg: (emPx / em.prevClose - 1) * 100, time: em.asOf, source: 'MIS' };
+  } else if (nav?.mkt && nav.preMkt) {
+    etf = { price: nav.mkt, prevClose: nav.preMkt, chg: (nav.mkt / nav.preMkt - 1) * 100, time: null, source: nav.source };
   } else {
     const q = yq.get(fundYf.toUpperCase());
-    if (q) etf = { price: q.price, prevClose: q.prevClose, chg: (q.price / q.prevClose - 1) * 100, time: q.time, source: 'Yahoo' };
-  }
-
-  // 證交所／Yahoo 都抓不到市價時，退用復華官網的市價（同樣約 15 秒更新）
-  if (!etf && nav?.mkt && nav.preMkt) {
-    etf = { price: nav.mkt, prevClose: nav.preMkt, chg: (nav.mkt / nav.preMkt - 1) * 100, time: null, source: nav.source };
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Taipei' });
+    const qDay = q?.time ? new Date(q.time).toLocaleDateString('en-CA', { timeZone: 'Asia/Taipei' }) : '';
+    if (q && qDay === today) etf = { price: q.price, prevClose: q.prevClose, chg: (q.price / q.prevClose - 1) * 100, time: q.time, source: 'Yahoo' };
   }
 
   const data: LiveContributionResult = {
