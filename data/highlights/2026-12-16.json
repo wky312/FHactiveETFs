@@ -1,0 +1,347 @@
+{
+  "date": "2026-12-16",
+  "scanned_at": "2026-12-16T10:01:07+08:00",
+  "config_snapshot": {
+    "r1": {
+      "min_daily_pct": 3.0,
+      "top_n_holdings": 10
+    },
+    "r2": {
+      "overweight_multiple": 2.0,
+      "overweight_min_weight_pct": 1.0,
+      "min_daily_pct": 5.0,
+      "new_high_lookback_days": 60,
+      "exclusive_score_multiplier": 1.5
+    },
+    "r3": {
+      "lookback_trading_days": 20,
+      "min_qty_change_pct": 10.0,
+      "min_weight_pct": 0.5,
+      "tiers_pct": [
+        8,
+        15,
+        30
+      ]
+    },
+    "r4": {
+      "streak_days": [
+        3,
+        5,
+        10
+      ],
+      "rank_top_n": 3,
+      "new_high_cooldown_trading_days": 5,
+      "benchmark_ticker": "0050"
+    },
+    "r5": {
+      "streak_days": [
+        5,
+        10,
+        20
+      ],
+      "aum_milestone_billion_twd": 50,
+      "single_day_min_billion_twd": 1.0,
+      "peer_group": "tw_active"
+    },
+    "scoring": {
+      "r3_multiplier": 2.0,
+      "r4_streak_multiplier": 3.0,
+      "r4_rank_multiplier": 10.0,
+      "r4_new_high_score": 15.0,
+      "r5_streak_multiplier": 2.0,
+      "r5_milestone_score": 12.0,
+      "r5_single_day_first_score": 10.0
+    }
+  },
+  "sources": {
+    "own_holdings": "stale",
+    "attr_supabase": "ok",
+    "twse_mis": "ok",
+    "yahoo": "ok",
+    "site_peer_performance": "ok",
+    "site_cumulative_return": "ok",
+    "peer_redemption": "ok"
+  },
+  "skipped_rules": [],
+  "candidates": [
+    {
+      "id": "R3-3026-20261203-t30",
+      "rule": "R3",
+      "score": 71.38,
+      "selected": true,
+      "fact": "12/3 減碼 禾伸堂企，其後回跌 35.7%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 12/3 提前減碼禾伸堂企，隨後該股回跌 35.7%，成功避開損失。",
+      "data": {
+        "stockid": "3026",
+        "event_date": "2026-12-03",
+        "direction": "trim",
+        "qty_change_pct": -53.1,
+        "weight_pct": 0.526,
+        "return_since_pct": -35.69,
+        "tier": 30
+      }
+    },
+    {
+      "id": "R3-6805-20261130-t30",
+      "rule": "R3",
+      "score": 70.22,
+      "selected": true,
+      "fact": "11/30 減碼 富世達股，其後回跌 35.1%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/30 提前減碼富世達股，隨後該股回跌 35.1%，成功避開損失。",
+      "data": {
+        "stockid": "6805",
+        "event_date": "2026-11-30",
+        "direction": "trim",
+        "qty_change_pct": -26.7,
+        "weight_pct": 0.571,
+        "return_since_pct": -35.11,
+        "tier": 30
+      }
+    },
+    {
+      "id": "R3-3231-20261130-t15",
+      "rule": "R3",
+      "score": 41.92,
+      "selected": true,
+      "fact": "11/30 減碼 緯創資通，其後回跌 21.0%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/30 提前減碼緯創資通，隨後該股回跌 21.0%，成功避開損失。",
+      "data": {
+        "stockid": "3231",
+        "event_date": "2026-11-30",
+        "direction": "trim",
+        "qty_change_pct": -32.1,
+        "weight_pct": 0.71,
+        "return_since_pct": -20.96,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-4958-20261211-t15",
+      "rule": "R3",
+      "score": 40.97,
+      "selected": true,
+      "fact": "12/11 減碼 臻鼎-KY，其後回跌 20.5%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 12/11 提前減碼臻鼎-KY，隨後該股回跌 20.5%，成功避開損失。",
+      "data": {
+        "stockid": "4958",
+        "event_date": "2026-12-11",
+        "direction": "trim",
+        "qty_change_pct": -81.2,
+        "weight_pct": 1.453,
+        "return_since_pct": -20.48,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-7769-20261123-t15",
+      "rule": "R3",
+      "score": 38.49,
+      "selected": true,
+      "fact": "11/23 減碼 鴻勁精密，其後回跌 19.2%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/23 提前減碼鴻勁精密，隨後該股回跌 19.2%，成功避開損失。",
+      "data": {
+        "stockid": "7769",
+        "event_date": "2026-11-23",
+        "direction": "trim",
+        "qty_change_pct": -50.0,
+        "weight_pct": 0.505,
+        "return_since_pct": -19.24,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-2885-20261130-t15",
+      "rule": "R3",
+      "score": 38.01,
+      "selected": false,
+      "fact": "11/30 減碼 元大金融，其後回跌 19.0%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/30 提前減碼元大金融，隨後該股回跌 19.0%，成功避開損失。",
+      "data": {
+        "stockid": "2885",
+        "event_date": "2026-11-30",
+        "direction": "trim",
+        "qty_change_pct": -65.7,
+        "weight_pct": 0.692,
+        "return_since_pct": -19.0,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-2881-20261130-t15",
+      "rule": "R3",
+      "score": 37.59,
+      "selected": false,
+      "fact": "11/30 減碼 富邦金融，其後回跌 18.8%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/30 提前減碼富邦金融，隨後該股回跌 18.8%，成功避開損失。",
+      "data": {
+        "stockid": "2881",
+        "event_date": "2026-11-30",
+        "direction": "trim",
+        "qty_change_pct": -65.1,
+        "weight_pct": 0.69,
+        "return_since_pct": -18.79,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-3665-20261209-t15",
+      "rule": "R3",
+      "score": 36.68,
+      "selected": false,
+      "fact": "12/9 減碼 貿聯-KY，其後回跌 18.3%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 12/9 提前減碼貿聯-KY，隨後該股回跌 18.3%，成功避開損失。",
+      "data": {
+        "stockid": "3665",
+        "event_date": "2026-12-09",
+        "direction": "trim",
+        "qty_change_pct": -34.5,
+        "weight_pct": 1.468,
+        "return_since_pct": -18.34,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-2882-20261130-t15",
+      "rule": "R3",
+      "score": 34.26,
+      "selected": false,
+      "fact": "11/30 減碼 國泰金融，其後回跌 17.1%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/30 提前減碼國泰金融，隨後該股回跌 17.1%，成功避開損失。",
+      "data": {
+        "stockid": "2882",
+        "event_date": "2026-11-30",
+        "direction": "trim",
+        "qty_change_pct": -65.1,
+        "weight_pct": 0.687,
+        "return_since_pct": -17.13,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-2308-20261210-t15",
+      "rule": "R3",
+      "score": 31.39,
+      "selected": false,
+      "fact": "12/10 減碼 台達電子，其後回跌 15.7%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 12/10 提前減碼台達電子，隨後該股回跌 15.7%，成功避開損失。",
+      "data": {
+        "stockid": "2308",
+        "event_date": "2026-12-10",
+        "direction": "trim",
+        "qty_change_pct": -33.3,
+        "weight_pct": 2.228,
+        "return_since_pct": -15.69,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-2408-20261126-t8",
+      "rule": "R3",
+      "score": 29.41,
+      "selected": false,
+      "fact": "11/26 減碼 南亞科技，其後回跌 14.7%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/26 提前減碼南亞科技，隨後該股回跌 14.7%，成功避開損失。",
+      "data": {
+        "stockid": "2408",
+        "event_date": "2026-11-26",
+        "direction": "trim",
+        "qty_change_pct": -23.1,
+        "weight_pct": 0.524,
+        "return_since_pct": -14.71,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-2368-20261211-t8",
+      "rule": "R3",
+      "score": 22.53,
+      "selected": false,
+      "fact": "12/11 減碼 金像電子，其後回跌 11.3%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 12/11 提前減碼金像電子，隨後該股回跌 11.3%，成功避開損失。",
+      "data": {
+        "stockid": "2368",
+        "event_date": "2026-12-11",
+        "direction": "trim",
+        "qty_change_pct": -76.1,
+        "weight_pct": 1.898,
+        "return_since_pct": -11.27,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-2317-20261130-t8",
+      "rule": "R3",
+      "score": 22.42,
+      "selected": false,
+      "fact": "11/30 減碼 鴻海精密，其後回跌 11.2%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/30 提前減碼鴻海精密，隨後該股回跌 11.2%，成功避開損失。",
+      "data": {
+        "stockid": "2317",
+        "event_date": "2026-11-30",
+        "direction": "trim",
+        "qty_change_pct": -30.0,
+        "weight_pct": 0.686,
+        "return_since_pct": -11.21,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-2382-20261130-t8",
+      "rule": "R3",
+      "score": 16.94,
+      "selected": false,
+      "fact": "11/30 減碼 廣達電腦，其後回跌 8.5%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/30 提前減碼廣達電腦，隨後該股回跌 8.5%，成功避開損失。",
+      "data": {
+        "stockid": "2382",
+        "event_date": "2026-11-30",
+        "direction": "trim",
+        "qty_change_pct": -31.2,
+        "weight_pct": 0.696,
+        "return_since_pct": -8.47,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-2603-20261130-t8",
+      "rule": "R3",
+      "score": 16.5,
+      "selected": false,
+      "fact": "11/30 減碼 長榮海運，其後回跌 8.3%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/30 提前減碼長榮海運，隨後該股回跌 8.3%，成功避開損失。",
+      "data": {
+        "stockid": "2603",
+        "event_date": "2026-11-30",
+        "direction": "trim",
+        "qty_change_pct": -77.8,
+        "weight_pct": 1.052,
+        "return_since_pct": -8.25,
+        "tier": 8
+      }
+    }
+  ],
+  "push": {
+    "attempted": true,
+    "sent": true,
+    "reason": null,
+    "message_chars": 497,
+    "line_status": 200,
+    "candidate_count": 15,
+    "selected_count": 5
+  }
+}
