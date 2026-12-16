@@ -1,0 +1,311 @@
+{
+  "date": "2026-12-16",
+  "scanned_at": "2026-12-16T10:43:50+08:00",
+  "config_snapshot": {
+    "r1": {
+      "min_daily_pct": 3.0,
+      "top_n_holdings": 10
+    },
+    "r2": {
+      "overweight_multiple": 2.0,
+      "overweight_min_weight_pct": 1.0,
+      "min_daily_pct": 5.0,
+      "new_high_lookback_days": 60,
+      "exclusive_score_multiplier": 1.5
+    },
+    "r3": {
+      "lookback_trading_days": 20,
+      "min_qty_change_pct": 10.0,
+      "min_weight_pct": 0.5,
+      "tiers_pct": [
+        8,
+        15,
+        30
+      ]
+    },
+    "r4": {
+      "streak_days": [
+        3,
+        5,
+        10
+      ],
+      "rank_top_n": 3,
+      "new_high_cooldown_trading_days": 5,
+      "benchmark_ticker": null
+    },
+    "r5": {
+      "streak_days": [
+        5,
+        10,
+        20
+      ],
+      "aum_milestone_billion_twd": 50,
+      "single_day_min_billion_twd": 1.0,
+      "peer_group": "overseas"
+    },
+    "scoring": {
+      "r3_multiplier": 2.0,
+      "r4_streak_multiplier": 3.0,
+      "r4_rank_multiplier": 10.0,
+      "r4_new_high_score": 15.0,
+      "r5_streak_multiplier": 2.0,
+      "r5_milestone_score": 12.0,
+      "r5_single_day_first_score": 10.0
+    }
+  },
+  "sources": {
+    "own_holdings": "stale",
+    "attr_supabase": "ok",
+    "twse_mis": "ok",
+    "yahoo": "ok",
+    "site_peer_performance": "ok",
+    "site_cumulative_return": "ok",
+    "peer_redemption": "ok"
+  },
+  "skipped_rules": [],
+  "candidates": [
+    {
+      "id": "R3-2368-20261204-t30",
+      "rule": "R3",
+      "score": 62.67,
+      "selected": true,
+      "fact": "12/4 減碼 金像電子，其後回跌 31.3%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 12/4 提前減碼金像電子，隨後該股回跌 31.3%，成功避開損失。",
+      "data": {
+        "stockid": "2368",
+        "event_date": "2026-12-04",
+        "direction": "trim",
+        "qty_change_pct": -100.0,
+        "weight_pct": 0.846,
+        "return_since_pct": -31.34,
+        "tier": 30
+      }
+    },
+    {
+      "id": "R3-3037-20261117-t15",
+      "rule": "R3",
+      "score": 35.16,
+      "selected": true,
+      "fact": "11/17 減碼 欣興電子，其後回跌 17.6%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/17 提前減碼欣興電子，隨後該股回跌 17.6%，成功避開損失。",
+      "data": {
+        "stockid": "3037",
+        "event_date": "2026-11-17",
+        "direction": "trim",
+        "qty_change_pct": -100.0,
+        "weight_pct": 1.338,
+        "return_since_pct": -17.58,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-6223-20261208-t15",
+      "rule": "R3",
+      "score": 34.79,
+      "selected": true,
+      "fact": "12/8 減碼 旺矽科技，其後回跌 17.4%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 12/8 提前減碼旺矽科技，隨後該股回跌 17.4%，成功避開損失。",
+      "data": {
+        "stockid": "6223",
+        "event_date": "2026-12-08",
+        "direction": "trim",
+        "qty_change_pct": -100.0,
+        "weight_pct": 0.67,
+        "return_since_pct": -17.4,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-2885-20261119-t15",
+      "rule": "R3",
+      "score": 32.91,
+      "selected": true,
+      "fact": "11/19 減碼 元大金融，其後回跌 16.5%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/19 提前減碼元大金融，隨後該股回跌 16.5%，成功避開損失。",
+      "data": {
+        "stockid": "2885",
+        "event_date": "2026-11-19",
+        "direction": "trim",
+        "qty_change_pct": -100.0,
+        "weight_pct": 1.354,
+        "return_since_pct": -16.46,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-2454-20261202-t8",
+      "rule": "R3",
+      "score": 29.81,
+      "selected": true,
+      "fact": "12/2 減碼 聯發科技，其後回跌 14.9%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 12/2 提前減碼聯發科技，隨後該股回跌 14.9%，成功避開損失。",
+      "data": {
+        "stockid": "2454",
+        "event_date": "2026-12-02",
+        "direction": "trim",
+        "qty_change_pct": -17.3,
+        "weight_pct": 3.946,
+        "return_since_pct": -14.9,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-2313-20261214-t8",
+      "rule": "R3",
+      "score": 28.34,
+      "selected": false,
+      "fact": "12/14 減碼 華通電腦，其後回跌 14.2%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 12/14 提前減碼華通電腦，隨後該股回跌 14.2%，成功避開損失。",
+      "data": {
+        "stockid": "2313",
+        "event_date": "2026-12-14",
+        "direction": "trim",
+        "qty_change_pct": -100.0,
+        "weight_pct": 1.163,
+        "return_since_pct": -14.17,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-3017-20261117-t8",
+      "rule": "R3",
+      "score": 27.53,
+      "selected": false,
+      "fact": "11/17 減碼 奇鋐科技，其後回跌 13.8%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/17 提前減碼奇鋐科技，隨後該股回跌 13.8%，成功避開損失。",
+      "data": {
+        "stockid": "3017",
+        "event_date": "2026-11-17",
+        "direction": "trim",
+        "qty_change_pct": -35.9,
+        "weight_pct": 4.87,
+        "return_since_pct": -13.77,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-4062 JP-20261208-t8",
+      "rule": "R3",
+      "score": 24.71,
+      "selected": false,
+      "fact": "12/8 減碼 揖斐電有限公司，其後回跌 12.4%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 12/8 提前減碼揖斐電有限公司，隨後該股回跌 12.4%，成功避開損失。",
+      "data": {
+        "stockid": "4062 JP",
+        "event_date": "2026-12-08",
+        "direction": "trim",
+        "qty_change_pct": -58.3,
+        "weight_pct": 1.433,
+        "return_since_pct": -12.35,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-9983 JP-20261130-t8",
+      "rule": "R3",
+      "score": 23.02,
+      "selected": false,
+      "fact": "11/30 減碼 迅銷有限公司，其後回跌 11.5%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/30 提前減碼迅銷有限公司，隨後該股回跌 11.5%，成功避開損失。",
+      "data": {
+        "stockid": "9983 JP",
+        "event_date": "2026-11-30",
+        "direction": "trim",
+        "qty_change_pct": -42.9,
+        "weight_pct": 1.273,
+        "return_since_pct": -11.51,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-8996-20261117-t8",
+      "rule": "R3",
+      "score": 22.22,
+      "selected": false,
+      "fact": "11/17 減碼 高力熱處，其後回跌 11.1%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/17 提前減碼高力熱處，隨後該股回跌 11.1%，成功避開損失。",
+      "data": {
+        "stockid": "8996",
+        "event_date": "2026-11-17",
+        "direction": "trim",
+        "qty_change_pct": -100.0,
+        "weight_pct": 2.047,
+        "return_since_pct": -11.11,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-3711-20261209-t8",
+      "rule": "R3",
+      "score": 20.68,
+      "selected": false,
+      "fact": "12/9 減碼 日月光投，其後回跌 10.3%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 12/9 提前減碼日月光投，隨後該股回跌 10.3%，成功避開損失。",
+      "data": {
+        "stockid": "3711",
+        "event_date": "2026-12-09",
+        "direction": "trim",
+        "qty_change_pct": -100.0,
+        "weight_pct": 0.977,
+        "return_since_pct": -10.34,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-6857 JP-20261208-t8",
+      "rule": "R3",
+      "score": 20.08,
+      "selected": false,
+      "fact": "12/8 減碼 愛德萬測試，其後回跌 10.0%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 12/8 提前減碼愛德萬測試，隨後該股回跌 10.0%，成功避開損失。",
+      "data": {
+        "stockid": "6857 JP",
+        "event_date": "2026-12-08",
+        "direction": "trim",
+        "qty_change_pct": -100.0,
+        "weight_pct": 1.028,
+        "return_since_pct": -10.04,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-6787 JP-20261208-t8",
+      "rule": "R3",
+      "score": 16.02,
+      "selected": false,
+      "fact": "12/8 減碼 名幸電子股份有限公司，其後回跌 8.0%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 12/8 提前減碼名幸電子股份有限公司，隨後該股回跌 8.0%，成功避開損失。",
+      "data": {
+        "stockid": "6787 JP",
+        "event_date": "2026-12-08",
+        "direction": "trim",
+        "qty_change_pct": -100.0,
+        "weight_pct": 1.647,
+        "return_since_pct": -8.01,
+        "tier": 8
+      }
+    }
+  ],
+  "push": {
+    "attempted": true,
+    "sent": true,
+    "reason": null,
+    "message_chars": 493,
+    "line_status": 200,
+    "candidate_count": 13,
+    "selected_count": 5
+  }
+}
