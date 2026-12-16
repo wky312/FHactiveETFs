@@ -1,0 +1,305 @@
+{
+  "date": "2026-12-15",
+  "scanned_at": "2026-12-16T17:41:01+08:00",
+  "config_snapshot": {
+    "r1": {
+      "min_daily_pct": 3.0,
+      "top_n_holdings": 10
+    },
+    "r2": {
+      "overweight_multiple": 2.0,
+      "overweight_min_weight_pct": 1.0,
+      "min_daily_pct": 5.0,
+      "new_high_lookback_days": 60,
+      "exclusive_score_multiplier": 1.5
+    },
+    "r3": {
+      "lookback_trading_days": 20,
+      "min_qty_change_pct": 10.0,
+      "min_weight_pct": 0.5,
+      "tiers_pct": [
+        8,
+        15,
+        30
+      ]
+    },
+    "r4": {
+      "streak_days": [
+        3,
+        5,
+        10
+      ],
+      "rank_top_n": 3,
+      "new_high_cooldown_trading_days": 5,
+      "benchmark_ticker": null
+    },
+    "r5": {
+      "streak_days": [
+        5,
+        10,
+        20
+      ],
+      "aum_milestone_billion_twd": 50,
+      "single_day_min_billion_twd": 1.0,
+      "peer_group": "overseas"
+    },
+    "scoring": {
+      "r3_multiplier": 2.0,
+      "r4_streak_multiplier": 3.0,
+      "r4_rank_multiplier": 10.0,
+      "r4_new_high_score": 15.0,
+      "r5_streak_multiplier": 2.0,
+      "r5_milestone_score": 12.0,
+      "r5_single_day_first_score": 10.0
+    }
+  },
+  "sources": {
+    "own_holdings": "ok",
+    "attr_supabase": "ok",
+    "twse_mis": "ok",
+    "yahoo": "ok",
+    "site_peer_performance": "ok",
+    "site_cumulative_return": "ok",
+    "peer_redemption": "ok"
+  },
+  "skipped_rules": [],
+  "candidates": [
+    {
+      "id": "R1-SPCX US-2026-12-15",
+      "rule": "R1",
+      "score": NaN,
+      "selected": true,
+      "fact": "太空探索科技公司昨日 +nan%，00409A 持股 9.82%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "昨日 太空探索科技公司（SPCX）上漲約 nan%。\n00409A 自 8/27 首次買進，並於 11/13、11/16、12/11、12/14 加碼；截至 12/15 持有 191 張、占淨值 9.819%，報酬約 +nan%。",
+      "data": {
+        "stockid": "SPCX US",
+        "pct_change": NaN,
+        "weight_pct": 9.82,
+        "is_heaviest_among_universe": false,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R1-PLTR US-2026-12-15",
+      "rule": "R1",
+      "score": NaN,
+      "selected": true,
+      "fact": "帕蘭提爾科技公司昨日 +nan%，00409A 持股 7.69%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "昨日 帕蘭提爾科技公司（PLTR）上漲約 nan%。\n00409A 自 8/20 首次買進，並於 8/31、9/1、9/4、12/11 加碼；截至 12/15 持有 125.5 張、占淨值 7.693%，報酬約 +nan%。",
+      "data": {
+        "stockid": "PLTR US",
+        "pct_change": NaN,
+        "weight_pct": 7.69,
+        "is_heaviest_among_universe": false,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R1-ANT US-2026-12-15",
+      "rule": "R1",
+      "score": NaN,
+      "selected": true,
+      "fact": "Anthropic公司昨日 +nan%，00409A 持股 5.3%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "昨日 Anthropic公司（ANT）上漲約 nan%。\n00409A 自 11/19 首次買進，並於 12/1、12/3、12/4、12/15 加碼；截至 12/15 持有 119 張、占淨值 5.296%，報酬約 +nan%。",
+      "data": {
+        "stockid": "ANT US",
+        "pct_change": NaN,
+        "weight_pct": 5.3,
+        "is_heaviest_among_universe": false,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R1-NET US-2026-12-15",
+      "rule": "R1",
+      "score": NaN,
+      "selected": true,
+      "fact": "Cloudflare公司昨日 +nan%，00409A 持股 5.28%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "昨日 Cloudflare公司（NET）上漲約 nan%。\n00409A 自 8/28 首次買進，並於 11/13、11/16、11/23、12/3 加碼；截至 12/15 持有 44.592 張、占淨值 5.276%，報酬約 +nan%。",
+      "data": {
+        "stockid": "NET US",
+        "pct_change": NaN,
+        "weight_pct": 5.28,
+        "is_heaviest_among_universe": false,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R1-PANW US-2026-12-15",
+      "rule": "R1",
+      "score": NaN,
+      "selected": true,
+      "fact": "Palo Alto Networks Inc昨日 +nan%，00409A 持股 5.09%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "昨日 Palo Alto Networks Inc（PANW）上漲約 nan%。\n00409A 自 8/28 首次買進，並於 11/17、11/19、11/20、11/23 加碼；截至 12/15 持有 33.6 張、占淨值 5.088%，報酬約 +nan%。",
+      "data": {
+        "stockid": "PANW US",
+        "pct_change": NaN,
+        "weight_pct": 5.09,
+        "is_heaviest_among_universe": false,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R1-CRWD US-2026-12-15",
+      "rule": "R1",
+      "score": NaN,
+      "selected": false,
+      "fact": "Crowdstrike控股公司昨日 +nan%，00409A 持股 4.39%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "昨日 Crowdstrike控股公司（CRWD）上漲約 nan%。\n00409A 自 8/31 首次買進，並於 9/1、9/14 加碼；截至 12/15 持有 55 張、占淨值 4.39%，報酬約 +nan%。",
+      "data": {
+        "stockid": "CRWD US",
+        "pct_change": NaN,
+        "weight_pct": 4.39,
+        "is_heaviest_among_universe": false,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R1-NTSK US-2026-12-15",
+      "rule": "R1",
+      "score": NaN,
+      "selected": false,
+      "fact": "Netskope Inc昨日 +nan%，00409A 持股 3.27%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "昨日 Netskope Inc（NTSK）上漲約 nan%。\n00409A 自 11/23 首次買進，並於 11/27、12/3、12/7 加碼；截至 12/15 持有 279 張、占淨值 3.272%，報酬約 +nan%。",
+      "data": {
+        "stockid": "NTSK US",
+        "pct_change": NaN,
+        "weight_pct": 3.27,
+        "is_heaviest_among_universe": false,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R1-ANET US-2026-12-15",
+      "rule": "R1",
+      "score": NaN,
+      "selected": false,
+      "fact": "Arista網路公司昨日 +nan%，00409A 持股 3.15%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "昨日 Arista網路公司（ANET）上漲約 nan%。\n00409A 自 11/4 首次買進，並於 11/12、11/13、11/16、11/18 加碼；截至 12/15 持有 48 張、占淨值 3.149%，報酬約 +nan%。",
+      "data": {
+        "stockid": "ANET US",
+        "pct_change": NaN,
+        "weight_pct": 3.15,
+        "is_heaviest_among_universe": false,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R1-COHR US-2026-12-15",
+      "rule": "R1",
+      "score": NaN,
+      "selected": false,
+      "fact": "高意公司昨日 +nan%，00409A 持股 3.13%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "昨日 高意公司（COHR）上漲約 nan%。\n00409A 最近於 11/11 重新建倉，並於 11/18、11/23、11/30、12/14 加碼；截至 12/15 持有 36.2 張、占淨值 3.132%，報酬約 +nan%。",
+      "data": {
+        "stockid": "COHR US",
+        "pct_change": NaN,
+        "weight_pct": 3.13,
+        "is_heaviest_among_universe": false,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R1-META US-2026-12-15",
+      "rule": "R1",
+      "score": NaN,
+      "selected": false,
+      "fact": "Meta平台公司昨日 +nan%，00409A 持股 3.06%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "昨日 Meta平台公司（META）上漲約 nan%。\n00409A 最近於 11/9 重新建倉，並於 12/2、12/8、12/9 加碼；截至 12/15 持有 13.5 張、占淨值 3.058%，報酬約 +nan%。",
+      "data": {
+        "stockid": "META US",
+        "pct_change": NaN,
+        "weight_pct": 3.06,
+        "is_heaviest_among_universe": false,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R2-REGN US-2026-12-15",
+      "rule": "R2",
+      "score": 16.2,
+      "selected": false,
+      "fact": "獨門持股 Regeneron Pharmaceuticals In創 60 日新高（00409A 權重 2.16%，其他海外主動 ETF 皆未持有）",
+      "angle": "獨門股發威：別人沒有的上漲",
+      "draft": "昨日 Regeneron Pharmaceuticals In（REGN）創 60 日新高。\n00409A 自 11/25 首次買進，並於 12/7、12/8、12/9 加碼；截至 12/15 持有 6.2 張、占淨值 2.158%，報酬約 +nan%。",
+      "data": {
+        "stockid": "REGN US",
+        "pct_change": NaN,
+        "weight_pct": 2.16,
+        "exclusive": true,
+        "new_high": false,
+        "others_max_weight": null
+      }
+    },
+    {
+      "id": "R2-RBRK US-2026-12-15",
+      "rule": "R2",
+      "score": 11.02,
+      "selected": false,
+      "fact": "獨門持股 Rubrik公司創 60 日新高（00409A 權重 1.47%，其他海外主動 ETF 皆未持有）",
+      "angle": "獨門股發威：別人沒有的上漲",
+      "draft": "昨日 Rubrik公司（RBRK）創 60 日新高。\n00409A 自 12/4 首次買進，並於 12/7、12/9 加碼；截至 12/15 持有 40 張、占淨值 1.471%，報酬約 +nan%。",
+      "data": {
+        "stockid": "RBRK US",
+        "pct_change": NaN,
+        "weight_pct": 1.47,
+        "exclusive": true,
+        "new_high": false,
+        "others_max_weight": null
+      }
+    },
+    {
+      "id": "R2-LSCC US-2026-12-15",
+      "rule": "R2",
+      "score": 7.85,
+      "selected": false,
+      "fact": "顯著超配持股 萊迪斯半導體公司創 60 日新高（00409A 權重 1.57%，其他海外主動 ETF 最高僅 0.32%）",
+      "angle": "顯著超配股發威：別人沒有的上漲",
+      "draft": "昨日 萊迪斯半導體公司（LSCC）創 60 日新高。\n00409A 自 12/11 首次買進，並於 12/14、12/15 加碼；截至 12/15 持有 29 張、占淨值 1.57%，報酬約 +nan%。",
+      "data": {
+        "stockid": "LSCC US",
+        "pct_change": NaN,
+        "weight_pct": 1.57,
+        "exclusive": false,
+        "new_high": false,
+        "others_max_weight": 0.319
+      }
+    },
+    {
+      "id": "R2-SEI US-2026-12-15",
+      "rule": "R2",
+      "score": 7.27,
+      "selected": false,
+      "fact": "獨門持股 索拉羅斯能源基礎設施公司創 60 日新高（00409A 權重 0.97%，其他海外主動 ETF 皆未持有）",
+      "angle": "獨門股發威：別人沒有的上漲",
+      "draft": "昨日 索拉羅斯能源基礎設施公司（SEI）創 60 日新高。\n00409A 自 11/30 首次買進，並於 12/2、12/10 加碼；截至 12/15 持有 47 張、占淨值 0.971%，報酬約 +nan%。",
+      "data": {
+        "stockid": "SEI US",
+        "pct_change": NaN,
+        "weight_pct": 0.97,
+        "exclusive": true,
+        "new_high": false,
+        "others_max_weight": null
+      }
+    }
+  ],
+  "push": {
+    "attempted": true,
+    "sent": true,
+    "reason": null,
+    "message_chars": 964,
+    "line_status": 200,
+    "candidate_count": 14,
+    "selected_count": 5
+  }
+}
