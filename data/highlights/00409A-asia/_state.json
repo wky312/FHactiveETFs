@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-16T10:43:50+08:00",
+  "updated_at": "2026-12-17T01:41:15+08:00",
   "pushed_dates": [
     "2026-10-07",
     "2026-10-08",
@@ -57,17 +57,9 @@
       "direction": "trim",
       "tier_pushed": 15
     },
-    "5274|2026/10/15": {
-      "direction": "trim",
-      "tier_pushed": 15
-    },
     "3026|2026/11/02": {
       "direction": "trim",
       "tier_pushed": 30
-    },
-    "6981 JP|2026/10/15": {
-      "direction": "trim",
-      "tier_pushed": 15
     },
     "6976 JP|2026/10/22": {
       "direction": "trim",
