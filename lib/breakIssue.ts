@@ -56,6 +56,8 @@ export const BREAK_ISSUE_FUNDS: BreakIssueFund[] = [
   { ticker: '00420A', name: '主動野村亞洲科技', issuer: '野村', yfTicker: '00420A.TW', listDate: '2026-11-19', issuePrice: 10 },
   { ticker: '00421A', name: '主動摩根日本鑫收', issuer: '摩根', yfTicker: '00421A.TW', listDate: '2026-12-09', issuePrice: 10 },
   { ticker: '00422A', name: '主動摩根歐洲鑫收', issuer: '摩根', yfTicker: '00422A.TW', listDate: '2026-12-09', issuePrice: 10 },
+  { ticker: '00423A', name: '主動聯博全球高息', issuer: '聯博', yfTicker: '00423A.TW', listDate: '2026-12-10', issuePrice: 10 },
+  { ticker: '00425A', name: '主動聯博未來龍頭', issuer: '聯博', yfTicker: '00425A.TW', listDate: '2026-12-10', issuePrice: 10 },
 ];
 
 export type BreakIssueStatus = 'above' | 'below' | 'never';
