@@ -1,6 +1,6 @@
 {
   "date": "2026-12-17",
-  "scanned_at": "2026-12-17T01:41:15+08:00",
+  "scanned_at": "2026-12-17T21:53:40+08:00",
   "config_snapshot": {
     "r1": {
       "min_daily_pct": 3.0,
@@ -63,12 +63,166 @@
     "peer_redemption": "ok"
   },
   "skipped_rules": [],
-  "candidates": [],
+  "candidates": [
+    {
+      "id": "R2-3653-2026-12-17",
+      "rule": "R2",
+      "score": 27.72,
+      "selected": true,
+      "fact": "獨門持股 健策精密今日 +9.99%（00409A 權重 1.85%，其他海外主動 ETF 皆未持有）",
+      "angle": "獨門股發威：別人沒有的上漲",
+      "draft": "今日 健策精密（3653）上漲約 9.99%。\n00409A 最近於 12/1 重新建倉，並於 12/10 加碼；截至 12/15 持有 37 張、占淨值 1.847%，報酬約 +4.2%。",
+      "data": {
+        "stockid": "3653",
+        "pct_change": 9.99,
+        "weight_pct": 1.85,
+        "exclusive": true,
+        "new_high": false,
+        "others_max_weight": null
+      }
+    },
+    {
+      "id": "R3-9983 JP-20261130-t8",
+      "rule": "R3",
+      "score": 21.41,
+      "selected": true,
+      "fact": "11/30 減碼 迅銷有限公司，其後回跌 10.7%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/30 提前減碼迅銷有限公司，隨後該股回跌 10.7%，成功避開損失。",
+      "data": {
+        "stockid": "9983 JP",
+        "event_date": "2026-11-30",
+        "direction": "trim",
+        "qty_change_pct": -42.9,
+        "weight_pct": 1.273,
+        "return_since_pct": -10.71,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R2-2345-2026-12-17",
+      "rule": "R2",
+      "score": 21.0,
+      "selected": true,
+      "fact": "獨門持股 智邦科技今日 +7.65%（00409A 權重 1.83%，其他海外主動 ETF 皆未持有）",
+      "angle": "獨門股發威：別人沒有的上漲",
+      "draft": "今日 智邦科技（2345）上漲約 7.65%。\n00409A 自 12/10 首次買進；截至 12/15 持有 111 張、占淨值 1.83%，報酬約 +7.0%。",
+      "data": {
+        "stockid": "2345",
+        "pct_change": 7.65,
+        "weight_pct": 1.83,
+        "exclusive": true,
+        "new_high": false,
+        "others_max_weight": null
+      }
+    },
+    {
+      "id": "R1-3653-2026-12-17",
+      "rule": "R1",
+      "score": 18.48,
+      "selected": true,
+      "fact": "健策精密今日 +9.99%，00409A 持股 1.85%、為海外主動 ETF 觀測群 9 檔中持有最重",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "今日 健策精密（3653）上漲約 9.99%。\n00409A 最近於 12/1 重新建倉，並於 12/10 加碼；截至 12/15 持有 37 張、占淨值 1.847%，報酬約 +4.2%。",
+      "data": {
+        "stockid": "3653",
+        "pct_change": 9.99,
+        "weight_pct": 1.85,
+        "is_heaviest_among_universe": true,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R1-3017-2026-12-17",
+      "rule": "R1",
+      "score": 17.99,
+      "selected": true,
+      "fact": "奇鋐科技今日 +9.32%，00409A 持股 1.93%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "今日 奇鋐科技（3017）上漲約 9.32%。\n00409A 最近於 11/25 重新建倉，並於 11/27、12/1、12/3 加碼；截至 12/15 持有 84 張、占淨值 1.926%，報酬約 -5.6%。",
+      "data": {
+        "stockid": "3017",
+        "pct_change": 9.32,
+        "weight_pct": 1.93,
+        "is_heaviest_among_universe": false,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R3-2345-20261210-t8",
+      "rule": "R3",
+      "score": 17.21,
+      "selected": false,
+      "fact": "12/10 加碼的 智邦科技 至今 +8.6%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 12/10 加碼智邦科技，至今上漲 8.6%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "2345",
+        "event_date": "2026-12-10",
+        "direction": "add",
+        "qty_change_pct": 100.0,
+        "weight_pct": 1.909,
+        "return_since_pct": 8.61,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R1-2383-2026-12-17",
+      "rule": "R1",
+      "score": 15.64,
+      "selected": false,
+      "fact": "台光電子今日 +6.23%，00409A 持股 2.51%、為海外主動 ETF 觀測群 9 檔中持有最重",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "今日 台光電子（2383）上漲約 6.23%。\n00409A 最近於 11/25 重新建倉，並於 11/27、11/30、12/1、12/3 加碼；截至 12/15 持有 68 張、占淨值 2.51%，報酬約 +8.9%。",
+      "data": {
+        "stockid": "2383",
+        "pct_change": 6.23,
+        "weight_pct": 2.51,
+        "is_heaviest_among_universe": true,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R2-2383-2026-12-17",
+      "rule": "R2",
+      "score": 15.64,
+      "selected": false,
+      "fact": "顯著超配持股 台光電子今日 +6.23%（00409A 權重 2.51%，其他海外主動 ETF 最高僅 1.14%）",
+      "angle": "顯著超配股發威：別人沒有的上漲",
+      "draft": "今日 台光電子（2383）上漲約 6.23%。\n00409A 最近於 11/25 重新建倉，並於 11/27、11/30、12/1、12/3 加碼；截至 12/15 持有 68 張、占淨值 2.51%，報酬約 +8.9%。",
+      "data": {
+        "stockid": "2383",
+        "pct_change": 6.23,
+        "weight_pct": 2.51,
+        "exclusive": false,
+        "new_high": false,
+        "others_max_weight": 1.14
+      }
+    },
+    {
+      "id": "R1-2345-2026-12-17",
+      "rule": "R1",
+      "score": 14.0,
+      "selected": false,
+      "fact": "智邦科技今日 +7.65%，00409A 持股 1.83%、為海外主動 ETF 觀測群 9 檔中持有最重",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "今日 智邦科技（2345）上漲約 7.65%。\n00409A 自 12/10 首次買進；截至 12/15 持有 111 張、占淨值 1.83%，報酬約 +7.0%。",
+      "data": {
+        "stockid": "2345",
+        "pct_change": 7.65,
+        "weight_pct": 1.83,
+        "is_heaviest_among_universe": true,
+        "universe_size": 9
+      }
+    }
+  ],
   "push": {
-    "attempted": false,
-    "sent": false,
-    "reason": "no_candidates",
-    "candidate_count": 0,
-    "selected_count": 0
+    "attempted": true,
+    "sent": true,
+    "reason": null,
+    "message_chars": 820,
+    "line_status": 200,
+    "candidate_count": 9,
+    "selected_count": 5
   }
 }
