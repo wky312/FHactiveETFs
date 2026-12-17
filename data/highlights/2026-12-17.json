@@ -1,6 +1,6 @@
 {
   "date": "2026-12-17",
-  "scanned_at": "2026-12-17T00:49:39+08:00",
+  "scanned_at": "2026-12-17T20:35:08+08:00",
   "config_snapshot": {
     "r1": {
       "min_daily_pct": 3.0,
@@ -54,7 +54,7 @@
     }
   },
   "sources": {
-    "own_holdings": "stale",
+    "own_holdings": "ok",
     "attr_supabase": "ok",
     "twse_mis": "ok",
     "yahoo": "ok",
@@ -65,125 +65,280 @@
   "skipped_rules": [],
   "candidates": [
     {
-      "id": "R1-2383-2026-12-17",
-      "rule": "R1",
-      "score": 66.44,
-      "selected": true,
-      "fact": "台光電子今日 +6.34%，00991A 持股 10.48%、為全市場 21 檔主動 ETF中持有最重",
-      "angle": "重倉命中：主動選股的含金量",
-      "draft": "台光電子大漲 6.34%，00991A 以 10.48% 持股居全市場主動 ETF之冠，經理人重押命中。",
-      "data": {
-        "stockid": "2383",
-        "pct_change": 6.34,
-        "weight_pct": 10.48,
-        "is_heaviest_among_universe": true,
-        "universe_size": 21
-      }
-    },
-    {
       "id": "R1-3017-2026-12-17",
       "rule": "R1",
-      "score": 56.8,
+      "score": 79.5,
       "selected": true,
-      "fact": "奇鋐科技今日 +7.03%，00991A 持股 8.08%、為全市場 21 檔主動 ETF中持有最重",
+      "fact": "奇鋐科技今日 +9.32%，00991A 持股 8.53%、為全市場 23 檔主動 ETF中持有最重",
       "angle": "重倉命中：主動選股的含金量",
-      "draft": "奇鋐科技大漲 7.03%，00991A 以 8.08% 持股居全市場主動 ETF之冠，經理人重押命中。",
+      "draft": "奇鋐科技大漲 9.32%，00991A 以 8.53% 持股居全市場主動 ETF之冠，經理人重押命中。",
       "data": {
         "stockid": "3017",
-        "pct_change": 7.03,
-        "weight_pct": 8.08,
+        "pct_change": 9.32,
+        "weight_pct": 8.53,
         "is_heaviest_among_universe": true,
-        "universe_size": 21
-      }
-    },
-    {
-      "id": "R1-2454-2026-12-17",
-      "rule": "R1",
-      "score": 39.45,
-      "selected": true,
-      "fact": "聯發科技今日 +4.62%，00991A 持股 8.54%",
-      "angle": "重倉命中：主動選股的含金量",
-      "draft": "聯發科技大漲 4.62%，00991A 以 8.54% 持股重倉布局，經理人重押命中。",
-      "data": {
-        "stockid": "2454",
-        "pct_change": 4.62,
-        "weight_pct": 8.54,
-        "is_heaviest_among_universe": false,
-        "universe_size": 21
+        "universe_size": 23
       }
     },
     {
       "id": "R1-3037-2026-12-17",
       "rule": "R1",
-      "score": 38.96,
+      "score": 69.06,
       "selected": true,
-      "fact": "欣興電子今日 +5.85%，00991A 持股 6.66%、為全市場 21 檔主動 ETF中持有最重",
+      "fact": "欣興電子今日 +9.88%，00991A 持股 6.99%、為全市場 23 檔主動 ETF中持有最重",
       "angle": "重倉命中：主動選股的含金量",
-      "draft": "欣興電子大漲 5.85%，00991A 以 6.66% 持股居全市場主動 ETF之冠，經理人重押命中。",
+      "draft": "欣興電子大漲 9.88%，00991A 以 6.99% 持股居全市場主動 ETF之冠，經理人重押命中。",
       "data": {
         "stockid": "3037",
-        "pct_change": 5.85,
-        "weight_pct": 6.66,
+        "pct_change": 9.88,
+        "weight_pct": 6.99,
         "is_heaviest_among_universe": true,
-        "universe_size": 21
+        "universe_size": 23
       }
     },
     {
-      "id": "R1-2345-2026-12-17",
-      "rule": "R1",
-      "score": 30.42,
+      "id": "R3-5274-20261127-t30",
+      "rule": "R3",
+      "score": 67.19,
       "selected": true,
-      "fact": "智邦科技今日 +7.26%，00991A 持股 4.19%",
-      "angle": "重倉命中：主動選股的含金量",
-      "draft": "智邦科技大漲 7.26%，00991A 以 4.19% 持股重倉布局，經理人重押命中。",
+      "fact": "11/27 加碼的 信驊科技 至今 +33.6%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/27 加碼信驊科技，至今上漲 33.6%，展現主動管理的判斷力。",
       "data": {
-        "stockid": "2345",
-        "pct_change": 7.26,
-        "weight_pct": 4.19,
-        "is_heaviest_among_universe": false,
-        "universe_size": 21
+        "stockid": "5274",
+        "event_date": "2026-11-27",
+        "direction": "add",
+        "qty_change_pct": 10.7,
+        "weight_pct": 2.337,
+        "return_since_pct": 33.59,
+        "tier": 30
+      }
+    },
+    {
+      "id": "R1-2383-2026-12-17",
+      "rule": "R1",
+      "score": 66.54,
+      "selected": true,
+      "fact": "台光電子今日 +6.23%，00991A 持股 10.68%、為全市場 23 檔主動 ETF中持有最重",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "台光電子大漲 6.23%，00991A 以 10.68% 持股居全市場主動 ETF之冠，經理人重押命中。",
+      "data": {
+        "stockid": "2383",
+        "pct_change": 6.23,
+        "weight_pct": 10.68,
+        "is_heaviest_among_universe": true,
+        "universe_size": 23
       }
     },
     {
       "id": "R1-1303-2026-12-17",
       "rule": "R1",
-      "score": 28.96,
-      "selected": false,
-      "fact": "南亞塑膠今日 +5.09%，00991A 持股 5.69%、為全市場 21 檔主動 ETF中持有最重",
+      "score": 59.1,
+      "selected": true,
+      "fact": "南亞塑膠今日 +9.95%，00991A 持股 5.94%、為全市場 23 檔主動 ETF中持有最重",
       "angle": "重倉命中：主動選股的含金量",
-      "draft": "南亞塑膠大漲 5.09%，00991A 以 5.69% 持股居全市場主動 ETF之冠，經理人重押命中。",
+      "draft": "南亞塑膠大漲 9.95%，00991A 以 5.94% 持股居全市場主動 ETF之冠，經理人重押命中。",
       "data": {
         "stockid": "1303",
-        "pct_change": 5.09,
-        "weight_pct": 5.69,
+        "pct_change": 9.95,
+        "weight_pct": 5.94,
         "is_heaviest_among_universe": true,
-        "universe_size": 21
+        "universe_size": 23
+      }
+    },
+    {
+      "id": "R1-2330-2026-12-17",
+      "rule": "R1",
+      "score": 53.26,
+      "selected": false,
+      "fact": "台灣積體今日 +3.47%，00991A 持股 15.35%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "台灣積體大漲 3.47%，00991A 以 15.35% 持股重倉布局，經理人重押命中。",
+      "data": {
+        "stockid": "2330",
+        "pct_change": 3.47,
+        "weight_pct": 15.35,
+        "is_heaviest_among_universe": false,
+        "universe_size": 23
+      }
+    },
+    {
+      "id": "R3-2345-20261125-t15",
+      "rule": "R3",
+      "score": 49.1,
+      "selected": false,
+      "fact": "11/25 加碼的 智邦科技 至今 +24.5%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/25 加碼智邦科技，至今上漲 24.5%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "2345",
+        "event_date": "2026-11-25",
+        "direction": "add",
+        "qty_change_pct": 45.5,
+        "weight_pct": 1.366,
+        "return_since_pct": 24.55,
+        "tier": 15
       }
     },
     {
       "id": "R1-3653-2026-12-17",
       "rule": "R1",
-      "score": 19.6,
+      "score": 48.45,
       "selected": false,
-      "fact": "健策精密今日 +4.27%，00991A 持股 4.59%",
+      "fact": "健策精密今日 +9.99%，00991A 持股 4.85%",
       "angle": "重倉命中：主動選股的含金量",
-      "draft": "健策精密大漲 4.27%，00991A 以 4.59% 持股重倉布局，經理人重押命中。",
+      "draft": "健策精密大漲 9.99%，00991A 以 4.85% 持股重倉布局，經理人重押命中。",
       "data": {
         "stockid": "3653",
-        "pct_change": 4.27,
-        "weight_pct": 4.59,
+        "pct_change": 9.99,
+        "weight_pct": 4.85,
         "is_heaviest_among_universe": false,
-        "universe_size": 21
+        "universe_size": 23
+      }
+    },
+    {
+      "id": "R1-3711-2026-12-17",
+      "rule": "R1",
+      "score": 40.22,
+      "selected": false,
+      "fact": "日月光投今日 +8.54%，00991A 持股 4.71%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "日月光投大漲 8.54%，00991A 以 4.71% 持股重倉布局，經理人重押命中。",
+      "data": {
+        "stockid": "3711",
+        "pct_change": 8.54,
+        "weight_pct": 4.71,
+        "is_heaviest_among_universe": false,
+        "universe_size": 23
+      }
+    },
+    {
+      "id": "R1-2059-2026-12-17",
+      "rule": "R1",
+      "score": 36.42,
+      "selected": false,
+      "fact": "川湖科技今日 +6.02%，00991A 持股 6.05%、為全市場 23 檔主動 ETF中持有最重",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "川湖科技大漲 6.02%，00991A 以 6.05% 持股居全市場主動 ETF之冠，經理人重押命中。",
+      "data": {
+        "stockid": "2059",
+        "pct_change": 6.02,
+        "weight_pct": 6.05,
+        "is_heaviest_among_universe": true,
+        "universe_size": 23
+      }
+    },
+    {
+      "id": "R1-2345-2026-12-17",
+      "rule": "R1",
+      "score": 36.03,
+      "selected": false,
+      "fact": "智邦科技今日 +7.65%，00991A 持股 4.71%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "智邦科技大漲 7.65%，00991A 以 4.71% 持股重倉布局，經理人重押命中。",
+      "data": {
+        "stockid": "2345",
+        "pct_change": 7.65,
+        "weight_pct": 4.71,
+        "is_heaviest_among_universe": false,
+        "universe_size": 23
+      }
+    },
+    {
+      "id": "R2-8046-2026-12-17",
+      "rule": "R2",
+      "score": 25.49,
+      "selected": false,
+      "fact": "顯著超配持股 南亞電路今日 +7.16%（00991A 權重 3.56%，其他主動 ETF 最高僅 1.72%）",
+      "angle": "顯著超配股發威：別人沒有的上漲",
+      "draft": "南亞電路今日 +7.16%——這檔是 00991A 的顯著超配持股（3.56%），布局深度遠超同業。",
+      "data": {
+        "stockid": "8046",
+        "pct_change": 7.16,
+        "weight_pct": 3.56,
+        "exclusive": false,
+        "new_high": false,
+        "others_max_weight": 1.72
+      }
+    },
+    {
+      "id": "R3-2313-20261215-t8",
+      "rule": "R3",
+      "score": 22.75,
+      "selected": false,
+      "fact": "12/15 加碼的 華通電腦 至今 +11.4%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 12/15 加碼華通電腦，至今上漲 11.4%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "2313",
+        "event_date": "2026-12-15",
+        "direction": "add",
+        "qty_change_pct": 171.4,
+        "weight_pct": 0.646,
+        "return_since_pct": 11.38,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-2885-20261130-t8",
+      "rule": "R3",
+      "score": 21.5,
+      "selected": false,
+      "fact": "11/30 減碼 元大金融，其後回跌 10.7%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/30 提前減碼元大金融，隨後該股回跌 10.7%，成功避開損失。",
+      "data": {
+        "stockid": "2885",
+        "event_date": "2026-11-30",
+        "direction": "trim",
+        "qty_change_pct": -65.7,
+        "weight_pct": 0.692,
+        "return_since_pct": -10.75,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-2882-20261130-t8",
+      "rule": "R3",
+      "score": 19.14,
+      "selected": false,
+      "fact": "11/30 減碼 國泰金融，其後回跌 9.6%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/30 提前減碼國泰金融，隨後該股回跌 9.6%，成功避開損失。",
+      "data": {
+        "stockid": "2882",
+        "event_date": "2026-11-30",
+        "direction": "trim",
+        "qty_change_pct": -65.1,
+        "weight_pct": 0.687,
+        "return_since_pct": -9.57,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-6669-20261125-t8",
+      "rule": "R3",
+      "score": 18.88,
+      "selected": false,
+      "fact": "11/25 加碼的 緯穎科技 至今 +9.4%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/25 加碼緯穎科技，至今上漲 9.4%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "6669",
+        "event_date": "2026-11-25",
+        "direction": "add",
+        "qty_change_pct": 29900.0,
+        "weight_pct": 0.621,
+        "return_since_pct": 9.44,
+        "tier": 8
       }
     }
   ],
   "push": {
-    "attempted": true,
-    "sent": true,
-    "reason": null,
-    "message_chars": 641,
-    "line_status": 200,
-    "candidate_count": 7,
+    "attempted": false,
+    "sent": false,
+    "reason": "idempotent_rerun",
+    "candidate_count": 16,
     "selected_count": 5
   }
 }
