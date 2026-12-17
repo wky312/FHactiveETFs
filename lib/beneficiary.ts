@@ -72,6 +72,8 @@ export const BENEFICIARY_TICKERS: BeneficiaryTicker[] = [
   { ticker: '00420A', name: '主動野村亞洲科技', group: 'overseas' },
   { ticker: '00421A', name: '主動摩根日本鑫收', group: 'overseas' },
   { ticker: '00422A', name: '主動摩根歐洲鑫收', group: 'overseas' },
+  { ticker: '00423A', name: '主動聯博全球高息', group: 'overseas' },
+  { ticker: '00425A', name: '主動聯博未來龍頭', group: 'overseas' },
 ];
 
 export interface RawRow { date: string; level: number; people: number; units: number; pct: number }

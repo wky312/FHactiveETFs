@@ -67,6 +67,9 @@ export const PEER_GROUPS: Record<string, { label: string; items: PeerItem[] }> =
       { ticker: '00420A', yfTicker: '00420A.TW', name: '主動野村亞洲科技' },
       { ticker: '00421A', yfTicker: '00421A.TW', name: '主動摩根日本鑫收' },
       { ticker: '00422A', yfTicker: '00422A.TW', name: '主動摩根歐洲鑫收' },
+      // 2026-12-10 掛牌，皆上市 → .TW
+      { ticker: '00423A', yfTicker: '00423A.TW', name: '主動聯博全球高息' },
+      { ticker: '00425A', yfTicker: '00425A.TW', name: '主動聯博未來龍頭' },
       /* 美股對照組。要「還原權息」就得挑對 Yahoo 代號——一般指數（^IXIC/^GSPC）是價格指數，
          adjClose 等於 close、配息完全沒算進去，所以改用官方總報酬指數：
            ^XCMP    = NASDAQ Composite Total Return
