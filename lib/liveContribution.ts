@@ -50,6 +50,8 @@ export interface LiveSector { sector: string; weight: number; contrib: number }
 export interface LiveNav {
   pnav: number; prePnav: number; preDate: string; navChgPct: number;
   mkt: number | null; preMkt: number | null; dpPct: number | null; time: string; source: string;
+  /** 投信官網的即時預估淨值頁（畫面上附連結） */
+  refUrl?: string;
 }
 export interface LiveContributionResult {
   fund: string; fundName: string; holdingsDate: string; asOf: string;
@@ -166,9 +168,59 @@ async function fetchFhtrustNav(ticker: string): Promise<LiveNav | null> {
       pnav, prePnav: pre, preDate: String(x.preDate ?? ''),
       navChgPct: num(x.pnav1dChgPct) ?? (pnav / pre - 1) * 100,
       mkt: num(x.mVal), preMkt: num(x.preMVal), dpPct: num(x.dpPct),
-      time: String(x.modifiedTime ?? ''), source: '復華官網',
+      time: String(x.modifiedTime ?? ''), source: '復華官網', refUrl: 'https://www.fhtrust.com.tw/ETF/etf_data_value',
     };
   } catch { return null; }
+}
+
+/* ── 其他投信的即時預估淨值：證交所「ETF 即時預估淨值」總表（mis.twse.com.tw/stock/data/all_etf.txt）──
+   這份總表是各投信依規定申報、各自官網同步公布的 iNAV，每家一個區塊並附官網連結（refURL）：
+   統一 ezmoney、元大 yuantaetfs、中信、台新、摩根、群益、安聯、復華（＝使用者給的 etf_data_value 頁）。
+   一次抓回全部 ETF，比逐家爬官網穩定；約 15 秒更新一次，這裡快取 5 秒、所有基金共用。
+   欄位：a 代號、e 市價、f 預估淨值、g 預估折溢價%、h 前一營業日淨值、i 日期、j 時間。 */
+const ISSUER_OF_HOST: [RegExp, string][] = [
+  [/fhtrust/, '復華'], [/ezmoney/, '統一'], [/yuanta/, '元大'], [/ctbc/, '中信'], [/tsit/, '台新'],
+  [/jpmorgan/, '摩根'], [/capitalfund/, '群益'], [/allianz/, '安聯'],
+];
+let _allEtf: { ts: number; m: Map<string, LiveNav> } | null = null;
+async function loadAllEtfNav(): Promise<Map<string, LiveNav>> {
+  if (_allEtf && Date.now() - _allEtf.ts < 5000) return _allEtf.m;
+  const m = new Map<string, LiveNav>();
+  try {
+    const r = await fetch('https://mis.twse.com.tw/stock/data/all_etf.txt', {
+      cache: 'no-store', signal: AbortSignal.timeout(8000),
+      headers: { 'User-Agent': 'Mozilla/5.0', Referer: 'https://mis.twse.com.tw/stock/etf_nav.jsp' },
+    });
+    const j = await r.json();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    for (const blk of (j?.a1 ?? []) as any[]) {
+      const ref = String(blk?.refURL ?? '');
+      const issuer = ISSUER_OF_HOST.find(([re]) => re.test(ref))?.[1] ?? '投信';
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      for (const x of (blk?.msgArray ?? []) as any[]) {
+        const pnav = num(x?.f), pre = num(x?.h);
+        if (!x?.a || pnav == null || pnav <= 0 || pre == null || pre <= 0) continue;
+        const d = String(x.i ?? '');
+        m.set(String(x.a).toUpperCase(), {
+          pnav, prePnav: pre, preDate: '', navChgPct: (pnav / pre - 1) * 100,
+          mkt: num(x.e), preMkt: null, dpPct: num(x.g),
+          time: /^\d{8}$/.test(d) ? `${d.slice(0, 4)}/${d.slice(4, 6)}/${d.slice(6, 8)} ${x.j ?? ''}` : String(x.j ?? ''),
+          source: `${issuer}投信官網`, refUrl: ref || undefined,
+        });
+      }
+    }
+  } catch { /* 抓不到就沿用舊的 */ }
+  if (m.size) _allEtf = { ts: Date.now(), m };
+  return m.size ? m : _allEtf?.m ?? m;
+}
+/** 復華：直接打復華官網 API（多了昨收市價）；抓不到或其他投信 → 證交所總表 */
+async function fetchNav(ticker: string): Promise<LiveNav | null> {
+  const cfg = OVERSEAS_FUNDS.find(f => f.ticker === ticker);
+  if (cfg?.source === 'fhtrust') {
+    const fh = await fetchFhtrustNav(ticker);
+    if (fh) return fh;
+  }
+  return (await loadAllEtfNav()).get(ticker) ?? null;
 }
 
 /* ── 台股現價：MIS 的 z 只有「這一刻有成交」才有值，常常是 '-' ──
@@ -224,6 +276,46 @@ async function latestHoldings(ticker: string) {
   return entry;
 }
 
+// ETF 自己的市價：證交所 MIS → 投信官網市價（復華有昨收）→ Yahoo（只收今天的報價）。
+// ⚠ 2026-12-15 開盤實測：MIS 這一刻沒成交（z='-'）時舊版直接退 Yahoo，而 Yahoo 台股盤初還是
+//   「昨天收盤 vs 前天收盤」，畫面就在今天價和昨天價之間來回跳、看起來像沒在動。
+function etfQuote(ticker: string, em: TwseLiveQuote | undefined, nav: LiveNav | null, q?: Q): LiveContributionResult['etf'] {
+  const emPx = em ? misPrice(ticker, em) : null;
+  if (em && em.prevClose && emPx != null) {
+    return { price: emPx, prevClose: em.prevClose, chg: (emPx / em.prevClose - 1) * 100, time: em.asOf, source: 'MIS' };
+  }
+  if (nav?.mkt && nav.preMkt) {
+    return { price: nav.mkt, prevClose: nav.preMkt, chg: (nav.mkt / nav.preMkt - 1) * 100, time: null, source: nav.source };
+  }
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Taipei' });
+  const qDay = q?.time ? new Date(q.time).toLocaleDateString('en-CA', { timeZone: 'Asia/Taipei' }) : '';
+  if (q && qDay === today) return { price: q.price, prevClose: q.prevClose, chg: (q.price / q.prevClose - 1) * 100, time: q.time, source: 'Yahoo' };
+  return null;
+}
+
+/* ── 快速報價：只抓 ETF 本身的市價＋預估淨值（不碰持股、不打 Yahoo），給前端每 3 秒刷新上方數字用。
+   多檔一次查：證交所 MIS 一個請求、預估淨值總表共用快取。結果快取 2 秒。 */
+export interface LiveQuote { etf: LiveContributionResult['etf']; nav: LiveNav | null }
+let _quotes: { ts: number; key: string; data: { asOf: string; quotes: Record<string, LiveQuote> } } | null = null;
+export async function computeLiveQuotes(funds: string[]) {
+  const tickers = [...new Set(funds.map(f => f.toUpperCase()))].filter(t => OVERSEAS_FUNDS.some(f => f.ticker === t));
+  const key = tickers.join(',');
+  if (_quotes && _quotes.key === key && Date.now() - _quotes.ts < 2000) return _quotes.data;
+  const [mis, navs] = await Promise.all([
+    fetchTwseLive(tickers).then(m => {
+      if (m.size) { _lastMis.set('quotes', { ts: Date.now(), m }); return m; }
+      const prev = _lastMis.get('quotes');
+      return prev && Date.now() - prev.ts < 120_000 ? prev.m : m;
+    }),
+    Promise.all(tickers.map(t => fetchNav(t))),
+  ]);
+  const quotes: Record<string, LiveQuote> = {};
+  tickers.forEach((t, i) => { quotes[t] = { etf: etfQuote(t, mis.get(t), navs[i]), nav: navs[i] }; });
+  const data = { asOf: new Date().toISOString(), quotes };
+  _quotes = { ts: Date.now(), key, data };
+  return data;
+}
+
 export async function computeLiveContribution(fund: string, refresh = false): Promise<LiveContributionResult> {
   const ticker = fund.toUpperCase();
   const cfg = OVERSEAS_FUNDS.find(f => f.ticker === ticker);
@@ -258,7 +350,7 @@ export async function computeLiveContribution(fund: string, refresh = false): Pr
       ...ccys.map(fxSym), fundYf,
     ]),
     Promise.all(meta.map(m => sectorOf(m.raw).catch(() => '其他／未分類'))),
-    cfg.source === 'fhtrust' ? fetchFhtrustNav(ticker) : Promise.resolve(null),
+    fetchNav(ticker),
   ]);
 
   const fxChg = new Map<string, number>([['TWD', 0]]);
@@ -321,22 +413,7 @@ export async function computeLiveContribution(fund: string, refresh = false): Pr
     e.weight += s.weight; e.contrib += s.contrib; sc.set(s.sector, e);
   }
 
-  // ETF 自己的市價：證交所 MIS → 復華官網市價 → Yahoo（只收今天的報價）。
-  // ⚠ 2026-12-15 開盤實測：MIS 這一刻沒成交（z='-'）時舊版直接退 Yahoo，而 Yahoo 台股盤初還是
-  //   「昨天收盤 vs 前天收盤」，畫面就在今天價和昨天價之間來回跳、看起來像沒在動。
-  let etf: LiveContributionResult['etf'] = null;
-  const em = mis.get(ticker);
-  const emPx = em ? misPrice(ticker, em) : null;
-  if (em && em.prevClose && emPx != null) {
-    etf = { price: emPx, prevClose: em.prevClose, chg: (emPx / em.prevClose - 1) * 100, time: em.asOf, source: 'MIS' };
-  } else if (nav?.mkt && nav.preMkt) {
-    etf = { price: nav.mkt, prevClose: nav.preMkt, chg: (nav.mkt / nav.preMkt - 1) * 100, time: null, source: nav.source };
-  } else {
-    const q = yq.get(fundYf.toUpperCase());
-    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Taipei' });
-    const qDay = q?.time ? new Date(q.time).toLocaleDateString('en-CA', { timeZone: 'Asia/Taipei' }) : '';
-    if (q && qDay === today) etf = { price: q.price, prevClose: q.prevClose, chg: (q.price / q.prevClose - 1) * 100, time: q.time, source: 'Yahoo' };
-  }
+  const etf = etfQuote(ticker, mis.get(ticker), nav, yq.get(fundYf.toUpperCase()));
 
   const data: LiveContributionResult = {
     fund: ticker, fundName: cfg.name, holdingsDate: hold.date.replace(/\//g, '-'), asOf: new Date().toISOString(),

@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { OVERSEAS_FUNDS } from '@/lib/overseasFunds';
-import type { LiveContributionResult, LiveStock } from '@/lib/liveContribution';
+import type { LiveContributionResult, LiveStock, LiveQuote } from '@/lib/liveContribution';
 
 /* 即時漲跌貢獻（海外主動式 ETF）：此刻哪些持股在推升／拖累基金。
    貢獻（百分點）＝ 權重 × 該股最新漲跌。算法見 lib/liveContribution.ts。
@@ -73,13 +73,45 @@ function Flash({ v, d = 2, children }: { v: number | null | undefined; d?: numbe
 
 type SortKey = 'contrib' | 'chg' | 'weight';
 
+/* 快速報價：每 3 秒只抓 ETF 市價＋預估淨值（輕量 API），讓上方數字比整份重算（含持股與海外報價）更即時。
+   整份重算仍照「自動更新」的頻率；這裡的值會蓋過整份結果裡的 etf／nav。 */
+const QUOTE_MS = 3000;
+function useQuotes(funds: string[], enabled: boolean): Record<string, LiveQuote> {
+  const [q, setQ] = useState<Record<string, LiveQuote>>({});
+  const key = funds.join(',');
+  useEffect(() => {
+    if (!enabled || !key) return;
+    let alive = true, busy = false;
+    const tick = async () => {
+      if (busy || document.visibilityState !== 'visible') return;
+      busy = true;
+      try {
+        const r = await fetch(`/api/live-contribution?quotes=${encodeURIComponent(key)}`, { cache: 'no-store' });
+        const j = await r.json();
+        if (alive && r.ok && j.quotes) setQ(prev => ({ ...prev, ...j.quotes }));
+      } catch { /* 下一輪再試 */ } finally { busy = false; }
+    };
+    tick();
+    const id = setInterval(tick, QUOTE_MS);
+    return () => { alive = false; clearInterval(id); };
+  }, [key, enabled]);
+  return q;
+}
+function withQuote(r: LiveContributionResult, q?: LiveQuote): LiveContributionResult {
+  return q ? { ...r, etf: q.etf ?? r.etf, nav: q.nav ?? r.nav } : r;
+}
+
 function SingleView() {
   const [fund, setFund] = useState('00409A');
-  const [res, setRes] = useState<LiveContributionResult | null>(null);
+  const [rawRes, setRes] = useState<LiveContributionResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState('');
   const [auto, setAuto] = useState(10); // 自動更新秒數，0＝關閉
   const busy = useRef(false);
+  const quotes = useQuotes([fund], auto > 0);
+  const res = useMemo(() => (rawRes ? withQuote(rawRes, quotes[fund]) : null), [rawRes, quotes, fund]);
+  const etf = quotes[fund]?.etf ?? rawRes?.etf ?? null;
+  const nav = quotes[fund]?.nav ?? rawRes?.nav ?? null;
   const [market, setMarket] = useState('全部');
   const [openSec, setOpenSec] = useState<Set<string>>(new Set());
   const toggleSec = (k: string) => setOpenSec(prev => { const n = new Set(prev); if (n.has(k)) n.delete(k); else n.add(k); return n; });
@@ -154,58 +186,61 @@ function SingleView() {
       </div>
 
       {err && <div style={{ color: UP, fontSize: 13 }}>讀取失敗：{err}</div>}
-      {!res && loading && <div style={{ color: SUB, fontSize: 13 }}>抓取持股與即時報價中，第一次約需 10–30 秒…</div>}
+      {!res && loading && <div style={{ color: SUB, fontSize: 13 }}>抓取持股與即時報價中，第一次約需 10–30 秒（市價與淨值會先出來）…</div>}
 
-      {res && (<>
-        {/* 總覽 */}
+      {/* 總覽：市價／淨值／折溢價走快速報價，持股還在算時就先顯示 */}
+      {(etf || nav || res) && (<>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <Box title={`${res.fund} 最新市價`}
-               sub={res.etf ? `昨收 ${res.etf.prevClose} · 報價時間 ${tw(res.etf.time)}` : '查無市價'}>
-            {res.etf ? (
-              <span style={{ color: col(res.etf.chg), display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
-                <Flash v={res.etf.price}><span style={{ fontSize: 34 }}>{res.etf.price.toFixed(2)}</span></Flash>
-                <Flash v={res.etf.chg}><span style={{ fontSize: 20 }}>
-                  {res.etf.chg > 0 ? '▲' : res.etf.chg < 0 ? '▼' : ''}{Math.abs(res.etf.price - res.etf.prevClose).toFixed(2)}
-                  {' '}({pct(res.etf.chg)})
+          <Box title={`${fund} 最新市價`}
+               sub={etf ? `昨收 ${etf.prevClose} · 報價時間 ${tw(etf.time)}` : '查無市價'}>
+            {etf ? (
+              <span style={{ color: col(etf.chg), display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+                <Flash v={etf.price}><span style={{ fontSize: 34 }}>{etf.price.toFixed(2)}</span></Flash>
+                <Flash v={etf.chg}><span style={{ fontSize: 20 }}>
+                  {etf.chg > 0 ? '▲' : etf.chg < 0 ? '▼' : ''}{Math.abs(etf.price - etf.prevClose).toFixed(2)}
+                  {' '}({pct(etf.chg)})
                 </span></Flash>
               </span>
             ) : '—'}
           </Box>
-          {res.nav && (
+          {nav && (
             <Box title="即時預估淨值"
-                 sub={`昨日淨值 ${res.nav.prePnav}（${res.nav.preDate}）· 更新 ${res.nav.time.slice(11, 19) || '—'}`}>
-              <span style={{ color: col(res.nav.navChgPct), display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
-                <Flash v={res.nav.pnav}><span style={{ fontSize: 34 }}>{res.nav.pnav.toFixed(2)}</span></Flash>
-                <Flash v={res.nav.navChgPct}><span style={{ fontSize: 20 }}>
-                  {res.nav.navChgPct > 0 ? '▲' : res.nav.navChgPct < 0 ? '▼' : ''}{Math.abs(res.nav.pnav - res.nav.prePnav).toFixed(2)}
-                  {' '}({pct(res.nav.navChgPct)})
+                 sub={<>昨日淨值 {nav.prePnav}{nav.preDate && `（${nav.preDate}）`} · 更新 {nav.time.slice(11, 19) || '—'} · {nav.refUrl ? <a href={nav.refUrl} target="_blank" rel="noreferrer" style={{ color: SUB }}>{nav.source}</a> : nav.source}</>}>
+              <span style={{ color: col(nav.navChgPct), display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+                <Flash v={nav.pnav}><span style={{ fontSize: 34 }}>{nav.pnav.toFixed(2)}</span></Flash>
+                <Flash v={nav.navChgPct}><span style={{ fontSize: 20 }}>
+                  {nav.navChgPct > 0 ? '▲' : nav.navChgPct < 0 ? '▼' : ''}{Math.abs(nav.pnav - nav.prePnav).toFixed(2)}
+                  {' '}({pct(nav.navChgPct)})
                 </span></Flash>
               </span>
             </Box>
           )}
-          {res.nav && res.etf && (() => {
-            const dp = (res.etf.price / res.nav.pnav - 1) * 100;
+          {nav && etf && (() => {
+            const dp = (etf.price / nav.pnav - 1) * 100;
             return (
               <Box title="折溢價（市價 vs 預估淨值）"
                    sub={<>{dp > 0.005 ? '市價比淨值貴（溢價）' : dp < -0.005 ? '市價比淨值便宜（折價）' : '市價≈淨值'}
-                     {res.nav.dpPct != null && <> · 官網公布 {pct(res.nav.dpPct)}</>}</>}>
+                     {nav.dpPct != null && <> · 官網公布 {pct(nav.dpPct)}</>}</>}>
                 <Flash v={dp}><span style={{ fontSize: 34, color: dp > 0.005 ? UP : dp < -0.005 ? DOWN : SUB }}>
                   {dp > 0.005 ? '溢價 ' : dp < -0.005 ? '折價 ' : ''}{pct(dp)}
                 </span></Flash>
               </Box>
             );
           })()}
-          <Box title="持股估算漲跌（含匯率）"
+          {res && <Box title="持股估算漲跌（含匯率）"
                sub={<>股價 <b style={{ color: col(res.stockTotal - res.fxTotal) }}>{pct(res.stockTotal - res.fxTotal)}</b>、匯率 <b style={{ color: col(res.fxTotal) }}>{pct(res.fxTotal)}</b>
-                 {res.nav && <> · 對照淨值 <b style={{ color: col(res.nav.navChgPct) }}>{pct(res.nav.navChgPct)}</b></>}</>}>
+                 {nav && <> · 對照淨值 <b style={{ color: col(nav.navChgPct) }}>{pct(nav.navChgPct)}</b></>}</>}>
             <Flash v={total}><span style={{ color: col(total) }}>{pct(total)}</span></Flash>
-          </Box>
+          </Box>}
         </div>
         <div style={{ fontSize: 12, color: SUB, marginTop: -8 }}>
-          採用 {res.holdingsDate} 公布的持股：股票 {res.stocks.length} 檔，佔 {res.pricedWeight.toFixed(1)}%；現金／其他 {res.cashWeight.toFixed(1)}%。
-          {res.nav ? ' 預估淨值與官網折溢價來自復華官網（約 15 秒更新）；上面的折溢價用最新市價即時重算。' : ' 這檔不是復華的 ETF，官網沒有即時預估淨值，所以不顯示淨值與折溢價。'}
+          {res && <>採用 {res.holdingsDate} 公布的持股：股票 {res.stocks.length} 檔，佔 {res.pricedWeight.toFixed(1)}%；現金／其他 {res.cashWeight.toFixed(1)}%。</>}
+          {nav ? ` 預估淨值與官網折溢價來自${nav.source}（投信約 15 秒更新一次）；市價與淨值每 3 秒抓一次，折溢價用最新市價即時重算。` : ' 這檔查不到投信公布的即時預估淨值，所以不顯示淨值與折溢價。'}
         </div>
 
+      </>)}
+
+      {res && (<>
         <div style={{ fontSize: 14, lineHeight: 1.8, background: '#FAF8F6', border: `1px solid ${BORDER}`, borderRadius: 8, padding: '8px 12px' }}>
           <div><b style={{ color: UP }}>主要推升：</b>
             {ups.length ? ups.map((s, i) => <span key={s.id}>{i > 0 && '、'}{nm(s)} <Flash v={s.contrib}><span style={{ color: UP, fontFamily: MONO }}>{pt(s.contrib)}</span></Flash></span>) : '無'}
@@ -505,15 +540,20 @@ function PeerCompare() {
     return () => clearInterval(id);
   }, [auto, sel, load]);
 
-  const ok = (f: string) => { const d = data[f]; return d && !('error' in d) ? d : null; };
+  const quotes = useQuotes(sel, auto > 0);
+  const ok = (f: string) => { const d = data[f]; return d && !('error' in d) ? withQuote(d, quotes[f]) : null; };
+  // 市價／淨值：持股還沒算完時也先用快速報價顯示
+  const qe = (f: string, r: LiveContributionResult | null) => r?.etf ?? quotes[f]?.etf ?? null;
+  const qn = (f: string, r: LiveContributionResult | null) => r?.nav ?? quotes[f]?.nav ?? null;
   const rows = sel.map(f => ({ f, r: ok(f), err: data[f] && 'error' in data[f] ? (data[f] as { error: string }).error : '' }));
   const sorted = sortBy(rows, fsort, (x, k) => {
     const r = x.r;
     if (k === 'name') return x.f;
+    const e = qe(x.f, r), n = qn(x.f, r);
+    if (k === 'price') return e?.price; if (k === 'mkt') return e?.chg;
+    if (k === 'navv') return n?.pnav; if (k === 'nav') return n?.navChgPct;
+    if (k === 'dp') return n && e ? (e.price / n.pnav - 1) * 100 : null;
     if (!r) return null;
-    if (k === 'price') return r.etf?.price; if (k === 'mkt') return r.etf?.chg;
-    if (k === 'navv') return r.nav?.pnav; if (k === 'nav') return r.nav?.navChgPct;
-    if (k === 'dp') return r.nav && r.etf ? (r.etf.price / r.nav.pnav - 1) * 100 : null;
     if (k === 'est') return r.stockTotal; if (k === 'fx') return r.fxTotal;
     if (k.startsWith('c:')) return r.markets.find(m => m.country === k.slice(2))?.contrib;
     return null;
@@ -608,7 +648,7 @@ function PeerCompare() {
       {/* ① 總表 */}
       <div>
         <div style={{ fontWeight: 700, marginBottom: 4 }}>① 今天誰漲得多？</div>
-        <div style={{ fontSize: 12, color: SUB, marginBottom: 6 }}>預設依「持股估算漲跌（含匯率）」由高到低排，點欄位標題可改排序。各市場欄位是該市場對基金的貢獻（百分點）。預估淨值只有復華的 ETF 有。</div>
+        <div style={{ fontSize: 12, color: SUB, marginBottom: 6 }}>預設依「持股估算漲跌（含匯率）」由高到低排，點欄位標題可改排序。各市場欄位是該市場對基金的貢獻（百分點）。市價與預估淨值每 3 秒更新；預估淨值是各投信官網公布的數字（滑鼠指到淨值可看來源）。</div>
         <div style={{ overflowX: 'auto' }}>
           <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: 900 }}>
             <thead><tr>
@@ -627,12 +667,13 @@ function PeerCompare() {
                     {err && <div style={{ color: UP, fontSize: 11, whiteSpace: 'normal' }}>讀取失敗：{err}</div>}
                     {!r && !err && <div style={{ color: SUB, fontSize: 11 }}>讀取中…</div>}
                   </td>
-                  <td style={{ ...td, fontSize: 16, fontWeight: 700, color: col(r?.etf?.chg) }}>{r?.etf ? <Flash v={r.etf.price}>{r.etf.price.toFixed(2)}</Flash> : '—'}
-                    {r?.etf && <div style={{ fontSize: 10, color: SUB, fontWeight: 400 }}>昨收 {r.etf.prevClose}</div>}</td>
-                  <td style={{ ...td, color: col(r?.etf?.chg) }}><Flash v={r?.etf?.chg}>{pct(r?.etf?.chg)}</Flash></td>
-                  <td style={{ ...td, fontSize: 16, fontWeight: 700, color: col(r?.nav?.navChgPct) }}>{r?.nav ? <Flash v={r.nav.pnav}>{r.nav.pnav.toFixed(2)}</Flash> : '—'}</td>
-                  <td style={{ ...td, color: col(r?.nav?.navChgPct) }}>{r?.nav ? <Flash v={r.nav.navChgPct}>{pct(r.nav.navChgPct)}</Flash> : '—'}</td>
-                  <td style={td}>{r?.nav && r.etf ? (() => { const dp = (r.etf.price / r.nav.pnav - 1) * 100; return <span style={{ color: dp > 0.005 ? UP : dp < -0.005 ? DOWN : SUB }}><Flash v={dp}>{pct(dp)}</Flash></span>; })() : '—'}</td>
+                  <td style={{ ...td, fontSize: 16, fontWeight: 700, color: col(qe(f, r)?.chg) }}>{qe(f, r) ? <Flash v={qe(f, r)!.price}>{qe(f, r)!.price.toFixed(2)}</Flash> : '—'}
+                    {qe(f, r) && <div style={{ fontSize: 10, color: SUB, fontWeight: 400 }}>昨收 {qe(f, r)!.prevClose}</div>}</td>
+                  <td style={{ ...td, color: col(qe(f, r)?.chg) }}><Flash v={qe(f, r)?.chg}>{pct(qe(f, r)?.chg)}</Flash></td>
+                  <td title={qn(f, r) ? `${qn(f, r)!.source} ${qn(f, r)!.time}` : undefined} style={{ ...td, fontSize: 16, fontWeight: 700, color: col(qn(f, r)?.navChgPct) }}>{qn(f, r) ? <Flash v={qn(f, r)!.pnav}>{qn(f, r)!.pnav.toFixed(2)}</Flash> : '—'}
+                    {qn(f, r) && <div style={{ fontSize: 10, color: SUB, fontWeight: 400 }}>{qn(f, r)!.source.replace('投信官網', '')}</div>}</td>
+                  <td style={{ ...td, color: col(qn(f, r)?.navChgPct) }}>{qn(f, r) ? <Flash v={qn(f, r)!.navChgPct}>{pct(qn(f, r)!.navChgPct)}</Flash> : '—'}</td>
+                  <td style={td}>{qn(f, r) && qe(f, r)! ? (() => { const dp = (qe(f, r)!.price / qn(f, r)!.pnav - 1) * 100; return <span style={{ color: dp > 0.005 ? UP : dp < -0.005 ? DOWN : SUB }}><Flash v={dp}>{pct(dp)}</Flash></span>; })() : '—'}</td>
                   <td style={{ ...td, color: col(r?.stockTotal), fontWeight: 700, fontSize: 15 }}>{r ? <Flash v={r.stockTotal}>{pct(r.stockTotal)}</Flash> : '—'}</td>
                   <td style={{ ...td, color: col(r?.fxTotal) }}>{r ? pt(r.fxTotal) : '—'}</td>
                   {countries.map(c => {
