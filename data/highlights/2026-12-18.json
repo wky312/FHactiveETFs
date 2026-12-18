@@ -1,0 +1,221 @@
+{
+  "date": "2026-12-18",
+  "scanned_at": "2026-12-18T20:10:14+08:00",
+  "config_snapshot": {
+    "r1": {
+      "min_daily_pct": 3.0,
+      "top_n_holdings": 10
+    },
+    "r2": {
+      "overweight_multiple": 2.0,
+      "overweight_min_weight_pct": 1.0,
+      "min_daily_pct": 5.0,
+      "new_high_lookback_days": 60,
+      "exclusive_score_multiplier": 1.5
+    },
+    "r3": {
+      "lookback_trading_days": 20,
+      "min_qty_change_pct": 10.0,
+      "min_weight_pct": 0.5,
+      "tiers_pct": [
+        8,
+        15,
+        30
+      ]
+    },
+    "r4": {
+      "streak_days": [
+        3,
+        5,
+        10
+      ],
+      "rank_top_n": 3,
+      "new_high_cooldown_trading_days": 5,
+      "benchmark_ticker": "0050"
+    },
+    "r5": {
+      "streak_days": [
+        5,
+        10,
+        20
+      ],
+      "aum_milestone_billion_twd": 50,
+      "single_day_min_billion_twd": 1.0,
+      "peer_group": "tw_active"
+    },
+    "scoring": {
+      "r3_multiplier": 2.0,
+      "r4_streak_multiplier": 3.0,
+      "r4_rank_multiplier": 10.0,
+      "r4_new_high_score": 15.0,
+      "r5_streak_multiplier": 2.0,
+      "r5_milestone_score": 12.0,
+      "r5_single_day_first_score": 10.0
+    }
+  },
+  "sources": {
+    "own_holdings": "ok",
+    "attr_supabase": "ok",
+    "twse_mis": "ok",
+    "yahoo": "ok",
+    "site_peer_performance": "ok",
+    "site_cumulative_return": "ok",
+    "peer_redemption": "ok"
+  },
+  "skipped_rules": [],
+  "candidates": [
+    {
+      "id": "R3-2345-20261125-t15",
+      "rule": "R3",
+      "score": 50.46,
+      "selected": true,
+      "fact": "11/25 加碼的 智邦科技 至今 +25.2%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/25 加碼智邦科技，至今上漲 25.2%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "2345",
+        "event_date": "2026-11-25",
+        "direction": "add",
+        "qty_change_pct": 45.5,
+        "weight_pct": 1.366,
+        "return_since_pct": 25.23,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-2395-20261214-t8",
+      "rule": "R3",
+      "score": 29.59,
+      "selected": true,
+      "fact": "12/14 加碼的 研華股份 至今 +14.8%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 12/14 加碼研華股份，至今上漲 14.8%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "2395",
+        "event_date": "2026-12-14",
+        "direction": "add",
+        "qty_change_pct": 100.0,
+        "weight_pct": 0.658,
+        "return_since_pct": 14.79,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-2313-20261215-t8",
+      "rule": "R3",
+      "score": 23.95,
+      "selected": true,
+      "fact": "12/15 加碼的 華通電腦 至今 +12.0%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 12/15 加碼華通電腦，至今上漲 12.0%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "2313",
+        "event_date": "2026-12-15",
+        "direction": "add",
+        "qty_change_pct": 171.4,
+        "weight_pct": 0.646,
+        "return_since_pct": 11.98,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-6669-20261125-t8",
+      "rule": "R3",
+      "score": 23.78,
+      "selected": true,
+      "fact": "11/25 加碼的 緯穎科技 至今 +11.9%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/25 加碼緯穎科技，至今上漲 11.9%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "6669",
+        "event_date": "2026-11-25",
+        "direction": "add",
+        "qty_change_pct": 29900.0,
+        "weight_pct": 0.621,
+        "return_since_pct": 11.89,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-3026-20261130-t8",
+      "rule": "R3",
+      "score": 20.1,
+      "selected": true,
+      "fact": "11/30 減碼 禾伸堂企，其後回跌 10.1%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/30 提前減碼禾伸堂企，隨後該股回跌 10.1%，成功避開損失。",
+      "data": {
+        "stockid": "3026",
+        "event_date": "2026-11-30",
+        "direction": "trim",
+        "qty_change_pct": -63.6,
+        "weight_pct": 1.216,
+        "return_since_pct": -10.05,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-2882-20261130-t8",
+      "rule": "R3",
+      "score": 19.71,
+      "selected": false,
+      "fact": "11/30 減碼 國泰金融，其後回跌 9.9%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/30 提前減碼國泰金融，隨後該股回跌 9.9%，成功避開損失。",
+      "data": {
+        "stockid": "2882",
+        "event_date": "2026-11-30",
+        "direction": "trim",
+        "qty_change_pct": -65.1,
+        "weight_pct": 0.687,
+        "return_since_pct": -9.86,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-2885-20261130-t8",
+      "rule": "R3",
+      "score": 18.07,
+      "selected": false,
+      "fact": "11/30 減碼 元大金融，其後回跌 9.0%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/30 提前減碼元大金融，隨後該股回跌 9.0%，成功避開損失。",
+      "data": {
+        "stockid": "2885",
+        "event_date": "2026-11-30",
+        "direction": "trim",
+        "qty_change_pct": -65.7,
+        "weight_pct": 0.692,
+        "return_since_pct": -9.03,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-2317-20261123-t8",
+      "rule": "R3",
+      "score": 16.02,
+      "selected": false,
+      "fact": "11/23 加碼的 鴻海精密 至今 +8.0%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/23 加碼鴻海精密，至今上漲 8.0%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "2317",
+        "event_date": "2026-11-23",
+        "direction": "add",
+        "qty_change_pct": 12.1,
+        "weight_pct": 0.791,
+        "return_since_pct": 8.01,
+        "tier": 8
+      }
+    }
+  ],
+  "push": {
+    "attempted": true,
+    "sent": true,
+    "reason": null,
+    "message_chars": 497,
+    "line_status": 200,
+    "candidate_count": 8,
+    "selected_count": 5
+  }
+}
