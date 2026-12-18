@@ -18,6 +18,7 @@ import ScorecardTab from './ScorecardTab';
 import CumulativeReturnTab from './CumulativeReturnTab';
 import StockAttributionTab from './StockAttributionTab';
 import MarketImpactTab from './MarketImpactTab';
+import LiveContributionTab from './LiveContributionTab';
 import TopHoldingsTab from './TopHoldingsTab';
 import RiskTab from './RiskTab';
 import TurnoverTab from './TurnoverTab';
@@ -48,7 +49,7 @@ const BORDER = '#E8E3DF';
 const MONO   = "'IBM Plex Mono', 'Courier New', monospace";
 const SANS   = "'Noto Sans TC', 'Segoe UI', Arial, sans-serif";
 
-type Tab = 'holdings' | 'compare' | 'summary' | 'country' | 'performance' | 'trajectory' | 'scorecard' | 'marketscorecard' | 'pred0050' | 'scale' | 'peer' | 'dailychange' | 'peerperf' | 'cumret' | 'stockattr' | 'impact' | 'top10' | 'risk' | 'turnover' | 'consensus' | 'sector' | 'sectorheatmap' | 'unitwatch' | 'beneficiary' | 'mktcap150' | 'newhigh150' | 'top300ytd' | 'top350etf' | 'breakissue' | 'calendar' | 'shortban' | 'complaint';
+type Tab = 'holdings' | 'compare' | 'summary' | 'country' | 'performance' | 'trajectory' | 'scorecard' | 'marketscorecard' | 'pred0050' | 'scale' | 'peer' | 'dailychange' | 'peerperf' | 'cumret' | 'stockattr' | 'impact' | 'top10' | 'risk' | 'turnover' | 'consensus' | 'sector' | 'sectorheatmap' | 'unitwatch' | 'beneficiary' | 'mktcap150' | 'newhigh150' | 'top300ytd' | 'top350etf' | 'breakissue' | 'calendar' | 'shortban' | 'complaint' | 'livecontrib';
 
 /* 舊分頁 id → 合併後的新 id（讓分享出去的舊連結不會直接壞掉，掉回首頁）。
    對應的子範圍（台股/美股、國內/海外）由各自的合併元件自己讀 URL 上的舊 tab 值還原，見
@@ -74,6 +75,7 @@ const NAV_GROUPS: { label: string; items: { id: Tab; label: string }[] }[] = [
     { id: 'risk',        label: '風險指標' },
     { id: 'stockattr', label: '個股歸因' },
     { id: 'impact', label: '收盤影響' },
+    { id: 'livecontrib', label: '即時漲跌貢獻（海外）' },
     { id: 'sectorheatmap', label: '產業熱力圖' },
   ] },
   { label: '選股與預測', items: [
@@ -751,6 +753,12 @@ export default function Dashboard() {
         {activeTab === 'impact' && (
           <Card title="收盤影響">
             <MarketImpactTab />
+          </Card>
+        )}
+
+        {activeTab === 'livecontrib' && (
+          <Card title="即時漲跌貢獻（海外主動式ETF）">
+            <LiveContributionTab />
           </Card>
         )}
 
