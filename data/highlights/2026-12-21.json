@@ -1,0 +1,197 @@
+{
+  "date": "2026-12-21",
+  "scanned_at": "2026-12-21T22:31:26+08:00",
+  "config_snapshot": {
+    "r1": {
+      "min_daily_pct": 3.0,
+      "top_n_holdings": 10
+    },
+    "r2": {
+      "overweight_multiple": 2.0,
+      "overweight_min_weight_pct": 1.0,
+      "min_daily_pct": 5.0,
+      "new_high_lookback_days": 60,
+      "exclusive_score_multiplier": 1.5
+    },
+    "r3": {
+      "lookback_trading_days": 20,
+      "min_qty_change_pct": 10.0,
+      "min_weight_pct": 0.5,
+      "tiers_pct": [
+        8,
+        15,
+        30
+      ]
+    },
+    "r4": {
+      "streak_days": [
+        3,
+        5,
+        10
+      ],
+      "rank_top_n": 3,
+      "new_high_cooldown_trading_days": 5,
+      "benchmark_ticker": "0050"
+    },
+    "r5": {
+      "streak_days": [
+        5,
+        10,
+        20
+      ],
+      "aum_milestone_billion_twd": 50,
+      "single_day_min_billion_twd": 1.0,
+      "peer_group": "tw_active"
+    },
+    "scoring": {
+      "r3_multiplier": 2.0,
+      "r4_streak_multiplier": 3.0,
+      "r4_rank_multiplier": 10.0,
+      "r4_new_high_score": 15.0,
+      "r5_streak_multiplier": 2.0,
+      "r5_milestone_score": 12.0,
+      "r5_single_day_first_score": 10.0
+    }
+  },
+  "sources": {
+    "own_holdings": "ok",
+    "attr_supabase": "ok",
+    "twse_mis": "ok",
+    "yahoo": "ok",
+    "site_peer_performance": "ok",
+    "site_cumulative_return": "ok",
+    "peer_redemption": "ok"
+  },
+  "skipped_rules": [],
+  "candidates": [
+    {
+      "id": "R1-2330-2026-12-21",
+      "rule": "R1",
+      "score": 53.69,
+      "selected": true,
+      "fact": "台灣積體今日 +3.29%，00991A 持股 16.32%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "台灣積體大漲 3.29%，00991A 以 16.32% 持股重倉布局，經理人重押命中。",
+      "data": {
+        "stockid": "2330",
+        "pct_change": 3.29,
+        "weight_pct": 16.32,
+        "is_heaviest_among_universe": false,
+        "universe_size": 21
+      }
+    },
+    {
+      "id": "R3-2395-20261214-t15",
+      "rule": "R3",
+      "score": 52.37,
+      "selected": true,
+      "fact": "12/14 加碼的 研華股份 至今 +26.2%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 12/14 加碼研華股份，至今上漲 26.2%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "2395",
+        "event_date": "2026-12-14",
+        "direction": "add",
+        "qty_change_pct": 100.0,
+        "weight_pct": 0.658,
+        "return_since_pct": 26.18,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R1-2454-2026-12-21",
+      "rule": "R1",
+      "score": 49.04,
+      "selected": true,
+      "fact": "聯發科技今日 +5.51%，00991A 持股 8.9%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "聯發科技大漲 5.51%，00991A 以 8.9% 持股重倉布局，經理人重押命中。",
+      "data": {
+        "stockid": "2454",
+        "pct_change": 5.51,
+        "weight_pct": 8.9,
+        "is_heaviest_among_universe": false,
+        "universe_size": 21
+      }
+    },
+    {
+      "id": "R3-6669-20261125-t15",
+      "rule": "R3",
+      "score": 34.27,
+      "selected": true,
+      "fact": "11/25 加碼的 緯穎科技 至今 +17.1%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/25 加碼緯穎科技，至今上漲 17.1%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "6669",
+        "event_date": "2026-11-25",
+        "direction": "add",
+        "qty_change_pct": 29900.0,
+        "weight_pct": 0.621,
+        "return_since_pct": 17.13,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-2345-20261126-t8",
+      "rule": "R3",
+      "score": 28.04,
+      "selected": true,
+      "fact": "11/26 加碼的 智邦科技 至今 +14.0%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 11/26 加碼智邦科技，至今上漲 14.0%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "2345",
+        "event_date": "2026-11-26",
+        "direction": "add",
+        "qty_change_pct": 12.5,
+        "weight_pct": 1.715,
+        "return_since_pct": 14.02,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R1-3711-2026-12-21",
+      "rule": "R1",
+      "score": 20.44,
+      "selected": false,
+      "fact": "日月光投今日 +4.18%，00991A 持股 4.89%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "日月光投大漲 4.18%，00991A 以 4.89% 持股重倉布局，經理人重押命中。",
+      "data": {
+        "stockid": "3711",
+        "pct_change": 4.18,
+        "weight_pct": 4.89,
+        "is_heaviest_among_universe": false,
+        "universe_size": 21
+      }
+    },
+    {
+      "id": "R3-3665-20261209-t8",
+      "rule": "R3",
+      "score": 18.69,
+      "selected": false,
+      "fact": "12/9 減碼 貿聯-KY，其後回跌 9.3%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 12/9 提前減碼貿聯-KY，隨後該股回跌 9.3%，成功避開損失。",
+      "data": {
+        "stockid": "3665",
+        "event_date": "2026-12-09",
+        "direction": "trim",
+        "qty_change_pct": -34.5,
+        "weight_pct": 1.468,
+        "return_since_pct": -9.34,
+        "tier": 8
+      }
+    }
+  ],
+  "push": {
+    "attempted": true,
+    "sent": true,
+    "reason": null,
+    "message_chars": 519,
+    "line_status": 200,
+    "candidate_count": 7,
+    "selected_count": 5
+  }
+}
