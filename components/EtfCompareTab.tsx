@@ -21,18 +21,19 @@ const h3: React.CSSProperties = { fontSize: 16, fontWeight: 700, color: TEXT, ma
 const note: React.CSSProperties = { fontSize: 12, color: SUB, margin: '0 0 12px' };
 const th: React.CSSProperties = { padding: '6px 8px', fontSize: 12, color: SUB, fontWeight: 600, textAlign: 'right', borderBottom: `1px solid ${BORDER}`, whiteSpace: 'nowrap' };
 const td: React.CSSProperties = { padding: '6px 8px', fontSize: 13, textAlign: 'right', borderBottom: `1px solid ${BORDER}`, fontFamily: MONO, whiteSpace: 'nowrap' };
+const dateInput: React.CSSProperties = { padding: '3px 6px', fontSize: 12, border: `1px solid ${BORDER}`, borderRadius: 6, fontFamily: MONO, color: TEXT, background: CARD };
 const btn = (on: boolean): React.CSSProperties => ({
   padding: '4px 10px', fontSize: 12, borderRadius: 6, cursor: 'pointer',
   border: `1px solid ${on ? TEXT : BORDER}`, background: on ? TEXT : CARD, color: on ? '#fff' : TEXT,
 });
 
 /* ── 期間與風險指標 ───────────────────────────────────── */
-type Period = '1M' | '3M' | '6M' | 'YTD' | '1Y' | '3Y';
-const PERIODS: { id: Period; label: string }[] = [
+type Period = '1M' | '3M' | '6M' | 'YTD' | '1Y' | '3Y' | 'CUSTOM'; // CUSTOM＝自訂起訖日
+const PERIODS: { id: Exclude<Period, 'CUSTOM'>; label: string }[] = [
   { id: '1M', label: '近1月' }, { id: '3M', label: '近3月' }, { id: '6M', label: '近6月' },
   { id: 'YTD', label: '今年' }, { id: '1Y', label: '近1年' }, { id: '3Y', label: '近3年' },
 ];
-function cutoff(p: Period, last: string) {
+function cutoff(p: Exclude<Period, 'CUSTOM'>, last: string) {
   const d = new Date(last + 'T00:00:00');
   if (p === 'YTD') return `${d.getFullYear() - 1}-12-31`; // 以去年最後交易日為基期
   const m = { '1M': 1, '3M': 3, '6M': 6, '1Y': 12, '3Y': 36 }[p];
@@ -166,7 +167,9 @@ function OnlyList({ title, rows, color, i }: { title: string; rows: CmpHolding[]
     </div>
   );
 }
-function Top10List({ f, i, tickers }: { f: CmpFundInfo; i: number; tickers: string[] }) {
+/* 滑過（手機點一下）某檔持股 → 三個清單裡同一檔一起灰底，方便對照。hover 狀態放在父層共用。 */
+const HOVER_BG = '#ECE8E4';
+function Top10List({ f, i, tickers, hover, onHover }: { f: CmpFundInfo; i: number; tickers: string[]; hover: string | null; onHover: (k: string | null) => void }) {
   const color = COLORS[i];
   const max = Math.max(1, ...f.top10.map(x => x.w));
   return (
@@ -178,7 +181,11 @@ function Top10List({ f, i, tickers }: { f: CmpFundInfo; i: number; tickers: stri
       {f.top10.map((x, k) => {
         const others = tickers.map((t, j) => ({ t, v: x.others[j] })).filter((_, j) => j !== i);
         return (
-          <div key={x.key} style={{ display: 'grid', gridTemplateColumns: '18px 1fr 60px 56px', gap: 6, alignItems: 'center', padding: '4px 0', borderBottom: `1px solid ${BORDER}`, fontSize: 13 }}>
+          <div key={x.key}
+               onMouseEnter={() => onHover(x.key)} onMouseLeave={() => onHover(null)}
+               onClick={() => onHover(hover === x.key ? null : x.key)}
+               style={{ display: 'grid', gridTemplateColumns: '18px 1fr 60px 56px', gap: 6, alignItems: 'center', padding: '4px 4px', borderBottom: `1px solid ${BORDER}`, fontSize: 13,
+                        background: hover === x.key ? HOVER_BG : 'transparent', borderRadius: 4, cursor: 'default', transition: 'background 0.12s' }}>
             <span style={{ color: SUB, fontFamily: MONO, fontSize: 11 }}>{k + 1}</span>
             <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {shortName(x.name)} <span style={{ color: SUB, fontSize: 11, fontFamily: MONO }}>{x.code}</span>
@@ -233,6 +240,8 @@ export default function EtfCompareTab() {
   const [err, setErr] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [period, setPeriod] = useState<Period>('1Y');
+  const [range, setRange] = useState<{ from: string; to: string }>({ from: '', to: '' }); // 自訂區間（YYYY-MM-DD）
+  const [hoverKey, setHoverKey] = useState<string | null>(null);
   const [mode, setMode] = useState<'ret' | 'px'>('ret');
   const [people, setPeople] = useState<Record<string, number | null>>({});
 
@@ -270,19 +279,37 @@ export default function EtfCompareTab() {
     const { dates, px } = data.series;
     const idx = dates.map((_, i) => i).filter(i => px.every(s => s[i] != null));
     if (!idx.length) return null;
-    const last = dates[idx[idx.length - 1]];
-    const c = cutoff(period, last);
-    let use = idx.filter(i => dates[i] > c);
-    const before = idx.filter(i => dates[i] <= c).pop(); // 基期：期間起點前最後一個交易日
-    if (before != null) use = [before, ...use];
+    const first = dates[idx[0]], last = dates[idx[idx.length - 1]];
+    let use: number[], short: boolean;
+    if (period === 'CUSTOM' && range.from && range.to) {
+      // 自訂：起日當天（或之前最近一個交易日）收盤為基期，到迄日為止
+      const from = range.from <= range.to ? range.from : range.to, to = range.from <= range.to ? range.to : range.from;
+      const before = idx.filter(i => dates[i] <= from).pop();
+      use = idx.filter(i => dates[i] > from && dates[i] <= to);
+      if (before != null) use = [before, ...use];
+      short = before == null && from < first;
+    } else {
+      const c = cutoff(period === 'CUSTOM' ? '1Y' : period, last);
+      use = idx.filter(i => dates[i] > c);
+      const before = idx.filter(i => dates[i] <= c).pop(); // 基期：期間起點前最後一個交易日
+      if (before != null) use = [before, ...use];
+      short = before == null;
+    }
     const d = use.map(i => dates[i]);
     const xs = px.map(s => use.map(i => s[i]!));
-    return { d, xs, ms: xs.map(metrics), short: before == null };
-  }, [data, period]);
+    return { d, xs, ms: xs.map(metrics), short, first, last };
+  }, [data, period, range]);
 
   const setAt = (i: number) => (v: string) => setSel(s => s.map((x, j) => (j === i ? v : x)));
   const swap = () => setSel(s => [s[1], s[0], s[2]]);
-  const plabel = PERIODS.find(p => p.id === period)!.label;
+  const plabel = period === 'CUSTOM'
+    ? (win?.d.length ? `${win.d[0]}～${win.d[win.d.length - 1]}` : '自訂區間')
+    : PERIODS.find(p => p.id === period)!.label;
+  // 改日期 → 切到自訂；另一端沒填就用目前顯示區間補上
+  const setDate = (k: 'from' | 'to', v: string) => {
+    setRange(r => ({ from: r.from || win?.d[0] || '', to: r.to || win?.d[win.d.length - 1] || '', [k]: v }));
+    if (v) setPeriod('CUSTOM');
+  };
   const F = data?.funds ?? [];
   const tickers = F.map(f => f.ticker);
   const n = F.length;
@@ -351,7 +378,7 @@ export default function EtfCompareTab() {
             <h3 style={h3}>前十大持股比例</h3>
             <p style={note}>前十大合計占比越高＝持股越集中；每檔下方標示其他檔是否也持有</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24 }}>
-              {F.map((f, i) => <Top10List key={f.ticker} f={f} i={i} tickers={tickers} />)}
+              {F.map((f, i) => <Top10List key={f.ticker} f={f} i={i} tickers={tickers} hover={hoverKey} onHover={setHoverKey} />)}
             </div>
           </div>
 
@@ -360,11 +387,20 @@ export default function EtfCompareTab() {
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
               <h3 style={h3}>股價走勢對照（還原含息）</h3>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                {PERIODS.map(p => <button key={p.id} style={btn(period === p.id)} onClick={() => setPeriod(p.id)}>{p.label}</button>)}
+                {PERIODS.map(p => <button key={p.id} style={btn(period === p.id)} onClick={() => { setPeriod(p.id); setRange({ from: '', to: '' }); }}>{p.label}</button>)}
                 <span style={{ width: 8 }} />
                 <button style={btn(mode === 'ret')} onClick={() => setMode('ret')}>報酬率</button>
                 <button style={btn(mode === 'px')} onClick={() => setMode('px')}>股價</button>
               </div>
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, margin: '10px 0 4px', fontSize: 12, color: SUB }}>
+              <span style={{ fontWeight: period === 'CUSTOM' ? 700 : 400, color: period === 'CUSTOM' ? TEXT : SUB }}>自訂區間</span>
+              <input type="date" value={period === 'CUSTOM' ? range.from : (win?.d[0] ?? '')} min={win?.first} max={win?.last}
+                     onChange={e => setDate('from', e.target.value)} style={dateInput} />
+              <span>～</span>
+              <input type="date" value={period === 'CUSTOM' ? range.to : (win?.d[win.d.length - 1] ?? '')} min={win?.first} max={win?.last}
+                     onChange={e => setDate('to', e.target.value)} style={dateInput} />
+              <span>（改日期即套用；報酬以起日收盤為基準）</span>
             </div>
             {win?.short && <p style={{ ...note, color: UP }}>共同交易期間不足所選區間，從 {win.d[0]} 起算</p>}
             {win && win.d.length > 1 ? (
