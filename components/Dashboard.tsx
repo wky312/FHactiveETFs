@@ -66,7 +66,7 @@ const NAV_GROUPS: { label: string; items: { id: Tab; label: string }[] }[] = [
     { id: 'summary',  label: '當日摘要' },
     { id: 'holdings', label: '當天持股清單' },
     { id: 'compare',  label: '持股比較' },
-    { id: 'etfcompare', label: '兩檔ETF比較' },
+    { id: 'etfcompare', label: 'ETF比較（2～3檔）' },
     { id: 'country',  label: '國家配置' },
     { id: 'scale',    label: '規模變化' },
   ] },
@@ -765,7 +765,7 @@ export default function Dashboard() {
         )}
 
         {activeTab === 'etfcompare' && (
-          <Card title="兩檔 ETF 比較">
+          <Card title="ETF 比較（2～3 檔）">
             <EtfCompareTab />
           </Card>
         )}

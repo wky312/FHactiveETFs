@@ -1,5 +1,5 @@
 /**
- * 「兩檔 ETF 比較」—— 參考 etfinfo.tw 的 ETF 比較頁，用本站既有的資料層組出：
+ * 「ETF 比較」（2～3 檔）—— 參考 etfinfo.tw 的 ETF 比較頁，用本站既有的資料層組出：
  *   資金重疊度、共同／獨有持股、族群分布、還原股價走勢（含息報酬、波動、夏普、最大回撤）、基本資訊。
  *
  * - 持股：buildOverseasDayMap（台股主動 TW_ACTIVE_FUNDS、海外主動 OVERSEAS_FUNDS 都吃同一套），取最新一筆快照。
@@ -22,27 +22,27 @@ import { stockidToYfTicker, TW_BARE_CODE } from './exchangeMap';
 import { Holding } from './types';
 
 export interface CompareFundOption { ticker: string; name: string; market: 'tw' | 'os' }
-export interface CmpHolding { key: string; code: string; name: string; wa: number; wb: number }
-export interface CmpSector { name: string; wa: number; wb: number }
+/** 聯集後的一檔持股；w[i]＝第 i 檔基金的權重（0＝沒持有） */
+export interface CmpHolding { key: string; code: string; name: string; w: number[] }
+export interface CmpSector { name: string; w: number[] }
 export interface CmpFundInfo {
   ticker: string; name: string; market: 'tw' | 'os'; issuer: string | null; listDate: string | null;
   holdingsDate: string; count: number; stockWeight: number;
   price: number | null; prevClose: number | null; priceTime: string | null;
   nav: number | null; dpPct: number | null; units: number | null; aum: number | null; navSource: string | null; navUrl: string | null;
-  /** 前十大持股（w＝本檔權重、other＝另一檔權重，0＝另一檔沒持有）與合計占比 */
-  top10: { key: string; code: string; name: string; w: number; other: number }[];
+  /** 前十大持股（w＝本檔權重；others[i]＝第 i 檔基金的權重，與 funds 對齊，自己那格＝本檔權重）與合計占比 */
+  top10: { key: string; code: string; name: string; w: number; others: number[] }[];
   top10Sum: number;
 }
+/** 兩兩比較：資金重疊度（etfinfo 口徑＝兩邊共同持股占比平均）、嚴格重疊（Σmin）、共同檔數 */
+export interface CmpPair { i: number; j: number; overlap: number; overlapMin: number; commonCount: number; shareI: number; shareJ: number }
 export interface EtfCompareResult {
-  a: CmpFundInfo; b: CmpFundInfo;
-  overlap: number;        // 資金重疊度 %（共同持股占比平均，etfinfo 口徑）
-  overlapMin: number;     // Σ min(wa, wb) %
-  commonCount: number;
-  commonShareA: number;   // A 的股票部位中，有多少 % 在共同持股
-  commonShareB: number;
-  common: CmpHolding[]; onlyA: CmpHolding[]; onlyB: CmpHolding[];
+  funds: CmpFundInfo[];
+  pairs: CmpPair[];
+  holdings: CmpHolding[];   // 全部基金持股聯集（依最大權重排序）
+  allCommonCount: number;   // 所有基金都持有的檔數
   sectors: CmpSector[];
-  series: { dates: string[]; a: (number | null)[]; b: (number | null)[] };
+  series: { dates: string[]; px: (number | null)[][] };
 }
 
 const ALL: (OverseasFundConfig & { market: 'tw' | 'os' })[] = [
@@ -98,69 +98,76 @@ async function series(t: string) {
   return bars;
 }
 
-export async function computeEtfCompare(ta: string, tb: string): Promise<EtfCompareResult> {
-  const A = ALL.find(f => f.ticker === ta.toUpperCase()), B = ALL.find(f => f.ticker === tb.toUpperCase());
-  if (!A || !B) throw new Error('請從清單選擇兩檔主動式 ETF');
-  if (A.ticker === B.ticker) throw new Error('請選兩檔不同的 ETF');
+export async function computeEtfCompare(tickers: string[]): Promise<EtfCompareResult> {
+  const cfgs = tickers.map(t => ALL.find(f => f.ticker === t.trim().toUpperCase()));
+  if (cfgs.some(c => !c)) throw new Error('請從清單選擇主動式 ETF');
+  const F = cfgs as (typeof ALL)[number][];
+  if (F.length < 2 || F.length > 3) throw new Error('請選 2～3 檔 ETF');
+  if (new Set(F.map(f => f.ticker)).size !== F.length) throw new Error('請選不同的 ETF');
+  const n = F.length;
 
-  const [ha, hb, sa, sb, mis, navs] = await Promise.all([
-    latest(A), latest(B), series(A.ticker), series(B.ticker),
-    fetchTwseLive([A.ticker, B.ticker]), loadAllEtfNav().catch(() => new Map()),
+  const [holds, sers, mis, navs] = await Promise.all([
+    Promise.all(F.map(latest)), Promise.all(F.map(f => series(f.ticker))),
+    fetchTwseLive(F.map(f => f.ticker)), loadAllEtfNav().catch(() => new Map()),
   ]);
 
-  // 持股重疊
-  const ma = byKey(ha.rows), mb = byKey(hb.rows);
-  const keys = new Set([...ma.keys(), ...mb.keys()]);
-  const all: CmpHolding[] = [...keys].map(k => {
-    const x = ma.get(k), y = mb.get(k);
+  // 持股聯集
+  const maps = holds.map(h => byKey(h.rows));
+  const keys = new Set(maps.flatMap(m => [...m.keys()]));
+  const holdings: CmpHolding[] = [...keys].map(k => {
+    const xs = maps.map(m => m.get(k));
+    const names = xs.map(x => x?.name).filter(Boolean) as string[];
     // 名稱：優先用含中文的那一邊（復華多為中文、部分投信海外股是英文）
-    const name = [x?.name, y?.name].find(n => n && /[\u4e00-\u9fff]/.test(n)) ?? x?.name ?? y?.name ?? k;
-    return { key: k, code: (x ?? y)!.code, name, wa: x?.w ?? 0, wb: y?.w ?? 0 };
-  });
-  const common = all.filter(h => h.wa > 0 && h.wb > 0).sort((p, q) => Math.abs(q.wa - q.wb) - Math.abs(p.wa - p.wb));
-  const onlyA = all.filter(h => h.wa > 0 && !h.wb).sort((p, q) => q.wa - p.wa);
-  const onlyB = all.filter(h => h.wb > 0 && !h.wa).sort((p, q) => q.wb - p.wb);
-  const totA = [...ma.values()].reduce((s, x) => s + x.w, 0), totB = [...mb.values()].reduce((s, x) => s + x.w, 0);
-  const overlapMin = common.reduce((s, h) => s + Math.min(h.wa, h.wb), 0);
-  const commonShareA = totA ? (common.reduce((s, h) => s + h.wa, 0) / totA) * 100 : 0;
-  const commonShareB = totB ? (common.reduce((s, h) => s + h.wb, 0) / totB) * 100 : 0;
+    const name = names.find(nm => /[\u4e00-\u9fff]/.test(nm)) ?? names[0] ?? k;
+    return { key: k, code: xs.find(Boolean)!.code, name, w: xs.map(x => x?.w ?? 0) };
+  }).sort((p, q) => Math.max(...q.w) - Math.max(...p.w));
+  const tot = maps.map(m => [...m.values()].reduce((s, x) => s + x.w, 0));
+
+  const pairs: CmpPair[] = [];
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+    const com = holdings.filter(h => h.w[i] > 0 && h.w[j] > 0);
+    const shareI = tot[i] ? (com.reduce((s, h) => s + h.w[i], 0) / tot[i]) * 100 : 0;
+    const shareJ = tot[j] ? (com.reduce((s, h) => s + h.w[j], 0) / tot[j]) * 100 : 0;
+    pairs.push({ i, j, overlap: (shareI + shareJ) / 2, overlapMin: com.reduce((s, h) => s + Math.min(h.w[i], h.w[j]), 0), commonCount: com.length, shareI, shareJ });
+  }
 
   // 族群
-  const secA = buildHoldingsSector(ha.rows, A.ticker), secB = buildHoldingsSector(hb.rows, B.ticker);
   const sm = new Map<string, CmpSector>();
-  for (const sl of [...secA.slices, secA.unclassified]) if (sl.weight > 0) sm.set(sl.name, { name: sl.name, wa: sl.weight, wb: 0 });
-  for (const sl of [...secB.slices, secB.unclassified]) if (sl.weight > 0) {
-    const e = sm.get(sl.name) ?? { name: sl.name, wa: 0, wb: 0 };
-    e.wb = sl.weight; sm.set(sl.name, e);
-  }
-  const sectors = [...sm.values()].sort((p, q) => Math.max(q.wa, q.wb) - Math.max(p.wa, p.wb));
+  F.forEach((f, i) => {
+    const sec = buildHoldingsSector(holds[i].rows, f.ticker);
+    for (const sl of [...sec.slices, sec.unclassified]) if (sl.weight > 0) {
+      const e = sm.get(sl.name) ?? { name: sl.name, w: Array(n).fill(0) };
+      e.w[i] = sl.weight; sm.set(sl.name, e);
+    }
+  });
+  const sectors = [...sm.values()].sort((p, q) => Math.max(...q.w) - Math.max(...p.w));
 
   // 股價序列對齊
-  const da = new Map(sa.map(x => [x.date, x.close])), db = new Map(sb.map(x => [x.date, x.close]));
-  const dates = [...new Set([...da.keys(), ...db.keys()])].sort();
+  const dm = sers.map(sr => new Map(sr.map(x => [x.date, x.close])));
+  const dates = [...new Set(dm.flatMap(m => [...m.keys()]))].sort();
 
-  const info = (f: typeof A, h: typeof ha, m: Map<string, { w: number }>, side: 'a' | 'b'): CmpFundInfo => {
-    const top10 = all.filter(x => (side === 'a' ? x.wa : x.wb) > 0)
-      .map(x => ({ key: x.key, code: x.code, name: x.name, w: side === 'a' ? x.wa : x.wb, other: side === 'a' ? x.wb : x.wa }))
-      .sort((p, q) => q.w - p.w).slice(0, 10);
+  const funds: CmpFundInfo[] = F.map((f, i) => {
+    const m = maps[i];
+    const top10 = holdings.filter(x => x.w[i] > 0).sort((p, q) => q.w[i] - p.w[i]).slice(0, 10)
+      .map(x => ({ key: x.key, code: x.code, name: x.name, w: x.w[i], others: x.w }));
     const q = mis.get(f.ticker);
-    const n = navs.get(f.ticker);
+    const nv = navs.get(f.ticker);
     const b = BREAK_ISSUE_FUNDS.find(x => x.ticker === f.ticker);
-    const units = n?.units ?? null;
+    const units = nv?.units ?? null;
     return {
       ticker: f.ticker, name: f.name, market: f.market, issuer: b?.issuer ?? null, listDate: b?.listDate ?? null,
-      holdingsDate: h.date, count: m.size, stockWeight: [...m.values()].reduce((s, x) => s + x.w, 0),
-      price: q?.price ?? n?.mkt ?? null, prevClose: q?.prevClose ?? null, priceTime: q?.asOf ?? null,
-      nav: n?.pnav ?? null, dpPct: n?.dpPct ?? null, units, aum: units && n?.pnav ? units * n.pnav : null,
-      navSource: n?.source ?? null, navUrl: n?.refUrl ?? null,
+      holdingsDate: holds[i].date, count: m.size, stockWeight: tot[i],
+      price: q?.price ?? nv?.mkt ?? null, prevClose: q?.prevClose ?? null, priceTime: q?.asOf ?? null,
+      nav: nv?.pnav ?? null, dpPct: nv?.dpPct ?? null, units, aum: units && nv?.pnav ? units * nv.pnav : null,
+      navSource: nv?.source ?? null, navUrl: nv?.refUrl ?? null,
       top10, top10Sum: top10.reduce((t, x) => t + x.w, 0),
     };
-  };
+  });
 
   return {
-    a: info(A, ha, ma, 'a'), b: info(B, hb, mb, 'b'),
-    overlap: (commonShareA + commonShareB) / 2, overlapMin, commonCount: common.length, commonShareA, commonShareB,
-    common, onlyA, onlyB, sectors,
-    series: { dates: dates.map(d => d.replace(/\//g, '-')), a: dates.map(d => da.get(d) ?? null), b: dates.map(d => db.get(d) ?? null) },
+    funds, pairs, holdings,
+    allCommonCount: holdings.filter(h => h.w.every(v => v > 0)).length,
+    sectors,
+    series: { dates: dates.map(d => d.replace(/\//g, '-')), px: dm.map(m => dates.map(d => m.get(d) ?? null)) },
   };
 }

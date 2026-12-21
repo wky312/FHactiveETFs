@@ -11,9 +11,10 @@ export async function GET(request: NextRequest) {
     if (sp.get('funds') === '1') {
       return NextResponse.json(listCompareFunds(), { headers: { 'Cache-Control': 'no-store' } });
     }
-    const a = sp.get('a'), b = sp.get('b');
-    if (!a || !b) return NextResponse.json({ error: '缺少參數（需 a, b）' }, { status: 400 });
-    return NextResponse.json(await computeEtfCompare(a, b), { headers: { 'Cache-Control': 'no-store' } });
+    // ?t=A,B 或 ?t=A,B,C（相容舊的 ?a=&b=）
+    const t = (sp.get('t') ?? [sp.get('a'), sp.get('b')].filter(Boolean).join(',')).split(',').filter(Boolean);
+    if (t.length < 2) return NextResponse.json({ error: '缺少參數（需 t=A,B[,C]）' }, { status: 400 });
+    return NextResponse.json(await computeEtfCompare(t), { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : '未知錯誤' }, { status: 500 });
   }
