@@ -29,6 +29,9 @@ export interface CmpFundInfo {
   holdingsDate: string; count: number; stockWeight: number;
   price: number | null; prevClose: number | null; priceTime: string | null;
   nav: number | null; dpPct: number | null; units: number | null; aum: number | null; navSource: string | null; navUrl: string | null;
+  /** 前十大持股（w＝本檔權重、other＝另一檔權重，0＝另一檔沒持有）與合計占比 */
+  top10: { key: string; code: string; name: string; w: number; other: number }[];
+  top10Sum: number;
 }
 export interface EtfCompareResult {
   a: CmpFundInfo; b: CmpFundInfo;
@@ -136,7 +139,10 @@ export async function computeEtfCompare(ta: string, tb: string): Promise<EtfComp
   const da = new Map(sa.map(x => [x.date, x.close])), db = new Map(sb.map(x => [x.date, x.close]));
   const dates = [...new Set([...da.keys(), ...db.keys()])].sort();
 
-  const info = (f: typeof A, h: typeof ha, m: Map<string, { w: number }>): CmpFundInfo => {
+  const info = (f: typeof A, h: typeof ha, m: Map<string, { w: number }>, side: 'a' | 'b'): CmpFundInfo => {
+    const top10 = all.filter(x => (side === 'a' ? x.wa : x.wb) > 0)
+      .map(x => ({ key: x.key, code: x.code, name: x.name, w: side === 'a' ? x.wa : x.wb, other: side === 'a' ? x.wb : x.wa }))
+      .sort((p, q) => q.w - p.w).slice(0, 10);
     const q = mis.get(f.ticker);
     const n = navs.get(f.ticker);
     const b = BREAK_ISSUE_FUNDS.find(x => x.ticker === f.ticker);
@@ -147,11 +153,12 @@ export async function computeEtfCompare(ta: string, tb: string): Promise<EtfComp
       price: q?.price ?? n?.mkt ?? null, prevClose: q?.prevClose ?? null, priceTime: q?.asOf ?? null,
       nav: n?.pnav ?? null, dpPct: n?.dpPct ?? null, units, aum: units && n?.pnav ? units * n.pnav : null,
       navSource: n?.source ?? null, navUrl: n?.refUrl ?? null,
+      top10, top10Sum: top10.reduce((t, x) => t + x.w, 0),
     };
   };
 
   return {
-    a: info(A, ha, ma), b: info(B, hb, mb),
+    a: info(A, ha, ma, 'a'), b: info(B, hb, mb, 'b'),
     overlap: (commonShareA + commonShareB) / 2, overlapMin, commonCount: common.length, commonShareA, commonShareB,
     common, onlyA, onlyB, sectors,
     series: { dates: dates.map(d => d.replace(/\//g, '-')), a: dates.map(d => da.get(d) ?? null), b: dates.map(d => db.get(d) ?? null) },

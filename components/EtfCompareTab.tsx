@@ -160,6 +160,34 @@ function OnlyList({ title, rows, color, w }: { title: string; rows: CmpHolding[]
     </div>
   );
 }
+function Top10List({ f, other, color }: { f: CmpFundInfo; other: string; color: string }) {
+  const max = Math.max(1, ...f.top10.map(x => x.w));
+  return (
+    <div style={{ flex: '1 1 300px', minWidth: 0 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>
+        <span style={{ fontSize: 14, fontWeight: 700, color }}>{f.ticker} 前十大</span>
+        <span style={{ fontSize: 13, color: SUB }}>合計 <b style={{ fontFamily: MONO, color }}>{f.top10Sum.toFixed(1)}%</b></span>
+      </div>
+      {f.top10.map((x, i) => (
+        <div key={x.key} style={{ display: 'grid', gridTemplateColumns: '18px 1fr 70px 56px', gap: 6, alignItems: 'center', padding: '4px 0', borderBottom: `1px solid ${BORDER}`, fontSize: 13 }}>
+          <span style={{ color: SUB, fontFamily: MONO, fontSize: 11 }}>{i + 1}</span>
+          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {shortName(x.name)} <span style={{ color: SUB, fontSize: 11, fontFamily: MONO }}>{x.code}</span>
+          </span>
+          <div style={{ height: 8, background: '#F1ECE8', borderRadius: 2 }}>
+            <div style={{ width: `${(x.w / max) * 100}%`, height: '100%', background: color, borderRadius: 2 }} />
+          </div>
+          <span style={{ fontFamily: MONO, textAlign: 'right', color }}>{x.w.toFixed(2)}%</span>
+          <span />
+          <span style={{ gridColumn: '2 / 5', fontSize: 11, color: SUB, marginTop: -2 }}>
+            {x.other > 0 ? `${other} 也持有 ${x.other.toFixed(2)}%` : `${other} 沒有持有`}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function FundPicker({ value, onChange, funds, color }: { value: string; onChange: (v: string) => void; funds: CompareFundOption[]; color: string }) {
   return (
     <select value={value} onChange={e => onChange(e.target.value)}
@@ -275,6 +303,7 @@ export default function EtfCompareTab() {
               {[
                 { label: `${PERIODS.find(p => p.id === period)!.label}含息報酬`, va: win?.ma?.ret, vb: win?.mb?.ret, f: (v?: number) => pct(v) },
                 { label: '成分股數', va: data.a.count, vb: data.b.count, f: (v?: number) => (v == null ? '—' : `${v} 檔`) },
+                { label: '前十大合計占比', va: data.a.top10Sum, vb: data.b.top10Sum, f: (v?: number) => pct(v, 1, false) },
                 { label: '折溢價', va: data.a.dpPct ?? undefined, vb: data.b.dpPct ?? undefined, f: (v?: number) => pct(v) },
               ].map(x => (
                 <div key={x.label} style={{ flex: '1 1 160px', border: `1px solid ${BORDER}`, borderRadius: 8, padding: 12 }}>
@@ -283,6 +312,16 @@ export default function EtfCompareTab() {
                   <div style={{ fontSize: 18, fontFamily: MONO, color: CB }}>{x.f(x.vb)}</div>
                 </div>
               ))}
+            </div>
+          </div>
+
+          {/* 前十大持股 */}
+          <div style={card}>
+            <h3 style={h3}>前十大持股比例</h3>
+            <p style={note}>前十大合計占比越高＝持股越集中；每檔下方標示另一檔是否也持有</p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24 }}>
+              <Top10List f={data.a} other={data.b.ticker} color={CA} />
+              <Top10List f={data.b} other={data.a.ticker} color={CB} />
             </div>
           </div>
 
@@ -390,6 +429,7 @@ export default function EtfCompareTab() {
                   ['基金規模', (f: CmpFundInfo) => (f.aum ? `${(f.aum / 1e8).toFixed(1)} 億` : '—')],
                   ['受益人數', (f: CmpFundInfo) => (people[f.ticker] != null ? `${people[f.ticker]!.toLocaleString()} 人` : '—')],
                   ['成分股數', (f: CmpFundInfo) => `${f.count} 檔`],
+                  ['前十大合計占比', (f: CmpFundInfo) => `${f.top10Sum.toFixed(1)}%`],
                   ['股票部位', (f: CmpFundInfo) => `${f.stockWeight.toFixed(1)}%`],
                   ['投信', (f: CmpFundInfo) => f.issuer ?? '—'],
                   ['上市日期', (f: CmpFundInfo) => f.listDate ?? '—'],
