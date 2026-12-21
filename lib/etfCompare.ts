@@ -45,9 +45,22 @@ export interface EtfCompareResult {
   series: { dates: string[]; px: (number | null)[][] };
 }
 
+/* 只給比較分頁用的海外檔：沒有每日存檔，持股由投信官網即時抓「最新一天」（lib/issuerHoldingsOverseas.ts）。
+   刻意不加進共用的 OVERSEAS_FUNDS——那份還驅動族群曝險、歸因、收盤影響等需要逐日歷史的分頁。
+   source 設 'cmoney' 是為了讓 buildOverseasDayMap 走「CMoney → 投信官網補」那條路（CMoney 已停，會直接落到官網）。 */
+const COMPARE_EXTRA_FUNDS: OverseasFundConfig[] = [
+  { ticker: '00412A', name: '主動安聯亞洲半導體', source: 'cmoney', fundId: '00412A', issuer: 'allianz' },
+  { ticker: '00420A', name: '主動野村亞洲科技',   source: 'cmoney', fundId: '00420A' },
+  { ticker: '00421A', name: '主動摩根日本鑫收',   source: 'cmoney', fundId: '00421A', issuer: 'jpmorgan' },
+  { ticker: '00422A', name: '主動摩根歐洲鑫收',   source: 'cmoney', fundId: '00422A', issuer: 'jpmorgan' },
+  { ticker: '00423A', name: '主動聯博全球高息',   source: 'cmoney', fundId: '00423A' },
+  { ticker: '00425A', name: '主動聯博未來龍頭',   source: 'cmoney', fundId: '00425A' },
+];
+
 const ALL: (OverseasFundConfig & { market: 'tw' | 'os' })[] = [
   ...TW_ACTIVE_FUNDS.map(f => ({ ...f, market: 'tw' as const })),
-  ...OVERSEAS_FUNDS.filter(f => !TW_ACTIVE_FUNDS.some(t => t.ticker === f.ticker)).map(f => ({ ...f, market: 'os' as const })),
+  ...[...OVERSEAS_FUNDS, ...COMPARE_EXTRA_FUNDS.filter(e => !OVERSEAS_FUNDS.some(o => o.ticker === e.ticker))]
+    .filter(f => !TW_ACTIVE_FUNDS.some(t => t.ticker === f.ticker)).map(f => ({ ...f, market: 'os' as const })),
 ];
 export function listCompareFunds(): CompareFundOption[] {
   return ALL.map(f => ({ ticker: f.ticker, name: f.name, market: f.market }));
@@ -93,9 +106,38 @@ async function series(t: string) {
   const to = new Date(), from = new Date(); from.setFullYear(from.getFullYear() - 3);
   const yf = yfOf(t);
   const alt = yf.endsWith('.TWO') ? yf.replace(/\.TWO$/, '.TW') : yf.replace(/\.TW$/, '.TWO');
-  const bars = await fetchAdjCloseSeries(yf, from, to, '1d', alt).catch(() => []);
+  let bars = await fetchAdjCloseSeries(yf, from, to, '1d', alt).catch(() => []);
+  // Yahoo 偶爾對新掛牌的 ETF 只有零星幾天（例：00420A 只有 1 筆）→ 用證交所日收盤補近 4 個月
+  if (bars.length < 15) bars = mergeBars(bars, await twseCloses(t, 4));
   if (bars.length) _series.set(t, { ts: Date.now(), bars });
   return bars;
+}
+
+/** 證交所 STOCK_DAY（上市）逐月日收盤 → {date:'YYYY/MM/DD', close}[]。未還原除息，只用來補 Yahoo 缺的新檔。 */
+export async function twseCloses(code: string, months: number): Promise<{ date: string; close: number }[]> {
+  const out: { date: string; close: number }[] = [];
+  const now = new Date(Date.now() + 8 * 3600 * 1000);
+  for (let k = months - 1; k >= 0; k--) {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - k, 1));
+    const ym = `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, '0')}01`;
+    try {
+      const r = await fetch(`https://www.twse.com.tw/exchangeReport/STOCK_DAY?response=json&date=${ym}&stockNo=${code}`,
+        { headers: { 'User-Agent': 'Mozilla/5.0' }, cache: 'no-store' });
+      const j = r.ok ? await r.json() : null;
+      // 欄位：[日期(民國), 成交股數, 成交金額, 開, 高, 低, 收, 漲跌, 筆數]
+      for (const row of (j?.stat === 'OK' && Array.isArray(j.data) ? j.data : [])) {
+        const m = String(row[0]).match(/(\d{2,3})\/(\d{1,2})\/(\d{1,2})/);
+        const c = parseFloat(String(row[6]).replace(/,/g, ''));
+        if (m && c > 0) out.push({ date: `${+m[1] + 1911}/${m[2].padStart(2, '0')}/${m[3].padStart(2, '0')}`, close: c });
+      }
+    } catch { /* 該月失敗就略過 */ }
+  }
+  return out;
+}
+function mergeBars(a: { date: string; close: number }[], b: { date: string; close: number }[]) {
+  const m = new Map(b.map(x => [x.date, x.close]));
+  for (const x of a) m.set(x.date, x.close); // 同日以 Yahoo 為準
+  return [...m.entries()].sort(([p], [q]) => p.localeCompare(q)).map(([date, close]) => ({ date, close }));
 }
 
 export async function computeEtfCompare(tickers: string[]): Promise<EtfCompareResult> {
