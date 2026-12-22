@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-19T08:59:11+08:00",
+  "updated_at": "2026-12-22T10:58:49+08:00",
   "pushed_dates": [
     "2026-10-06",
     "2026-10-07",
@@ -53,13 +53,10 @@
     "2026-12-15",
     "2026-12-16",
     "2026-12-17",
-    "2026-12-18"
+    "2026-12-18",
+    "2026-12-21"
   ],
   "r3_events": {
-    "LITE US|2026/10/20": {
-      "direction": "trim",
-      "tier_pushed": 30
-    },
     "AMD US|2026/11/06": {
       "direction": "add",
       "tier_pushed": 15
@@ -71,10 +68,6 @@
     "NET US|2026/11/06": {
       "direction": "add",
       "tier_pushed": 30
-    },
-    "HOOD US|2026/10/20": {
-      "direction": "trim",
-      "tier_pushed": 15
     },
     "MRVL US|2026/10/30": {
       "direction": "trim",
@@ -105,10 +98,6 @@
       "tier_pushed": 15
     },
     "MRVL US|2026/11/03": {
-      "direction": "trim",
-      "tier_pushed": 15
-    },
-    "PSX US|2026/10/21": {
       "direction": "trim",
       "tier_pushed": 15
     },
@@ -293,6 +282,22 @@
       "tier_pushed": 15
     },
     "RBRK US|2026/12/09": {
+      "direction": "add",
+      "tier_pushed": 15
+    },
+    "RBRK US|2026/12/07": {
+      "direction": "add",
+      "tier_pushed": 15
+    },
+    "ANT US|2026/12/03": {
+      "direction": "add",
+      "tier_pushed": 15
+    },
+    "LSCC US|2026/12/15": {
+      "direction": "add",
+      "tier_pushed": 15
+    },
+    "FTNT US|2026/12/07": {
       "direction": "add",
       "tier_pushed": 15
     }
