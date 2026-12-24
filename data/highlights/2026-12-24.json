@@ -1,0 +1,209 @@
+{
+  "date": "2026-12-24",
+  "scanned_at": "2026-12-24T21:27:13+08:00",
+  "config_snapshot": {
+    "r1": {
+      "min_daily_pct": 3.0,
+      "top_n_holdings": 10
+    },
+    "r2": {
+      "overweight_multiple": 2.0,
+      "overweight_min_weight_pct": 1.0,
+      "min_daily_pct": 5.0,
+      "new_high_lookback_days": 60,
+      "exclusive_score_multiplier": 1.5
+    },
+    "r3": {
+      "lookback_trading_days": 20,
+      "min_qty_change_pct": 10.0,
+      "min_weight_pct": 0.5,
+      "tiers_pct": [
+        8,
+        15,
+        30
+      ]
+    },
+    "r4": {
+      "streak_days": [
+        3,
+        5,
+        10
+      ],
+      "rank_top_n": 3,
+      "new_high_cooldown_trading_days": 5,
+      "benchmark_ticker": "0050"
+    },
+    "r5": {
+      "streak_days": [
+        5,
+        10,
+        20
+      ],
+      "aum_milestone_billion_twd": 50,
+      "single_day_min_billion_twd": 1.0,
+      "peer_group": "tw_active"
+    },
+    "scoring": {
+      "r3_multiplier": 2.0,
+      "r4_streak_multiplier": 3.0,
+      "r4_rank_multiplier": 10.0,
+      "r4_new_high_score": 15.0,
+      "r5_streak_multiplier": 2.0,
+      "r5_milestone_score": 12.0,
+      "r5_single_day_first_score": 10.0
+    }
+  },
+  "sources": {
+    "own_holdings": "ok",
+    "attr_supabase": "ok",
+    "twse_mis": "ok",
+    "yahoo": "ok",
+    "site_peer_performance": "ok",
+    "site_cumulative_return": "ok",
+    "peer_redemption": "ok"
+  },
+  "skipped_rules": [],
+  "candidates": [
+    {
+      "id": "R1-3017-2026-12-24",
+      "rule": "R1",
+      "score": 84.7,
+      "selected": true,
+      "fact": "奇鋐科技今日 +9.93%，00991A 持股 8.53%、為全市場 21 檔主動 ETF中持有最重",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "奇鋐科技大漲 9.93%，00991A 以 8.53% 持股居全市場主動 ETF之冠，經理人重押命中。",
+      "data": {
+        "stockid": "3017",
+        "pct_change": 9.93,
+        "weight_pct": 8.53,
+        "is_heaviest_among_universe": true,
+        "universe_size": 21
+      }
+    },
+    {
+      "id": "R1-2383-2026-12-24",
+      "rule": "R1",
+      "score": 49.73,
+      "selected": true,
+      "fact": "台光電子今日 +5.18%，00991A 持股 9.6%、為全市場 21 檔主動 ETF中持有最重",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "台光電子大漲 5.18%，00991A 以 9.6% 持股居全市場主動 ETF之冠，經理人重押命中。",
+      "data": {
+        "stockid": "2383",
+        "pct_change": 5.18,
+        "weight_pct": 9.6,
+        "is_heaviest_among_universe": true,
+        "universe_size": 21
+      }
+    },
+    {
+      "id": "R1-3653-2026-12-24",
+      "rule": "R1",
+      "score": 47.86,
+      "selected": true,
+      "fact": "健策精密今日 +9.93%，00991A 持股 4.82%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "健策精密大漲 9.93%，00991A 以 4.82% 持股重倉布局，經理人重押命中。",
+      "data": {
+        "stockid": "3653",
+        "pct_change": 9.93,
+        "weight_pct": 4.82,
+        "is_heaviest_among_universe": false,
+        "universe_size": 21
+      }
+    },
+    {
+      "id": "R3-3665-20261208-t15",
+      "rule": "R3",
+      "score": 40.28,
+      "selected": true,
+      "fact": "12/8 減碼 貿聯-KY，其後回跌 20.1%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 12/8 提前減碼貿聯-KY，隨後該股回跌 20.1%，成功避開損失。",
+      "data": {
+        "stockid": "3665",
+        "event_date": "2026-12-08",
+        "direction": "trim",
+        "qty_change_pct": -28.4,
+        "weight_pct": 2.116,
+        "return_since_pct": -20.14,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R1-2059-2026-12-24",
+      "rule": "R1",
+      "score": 36.15,
+      "selected": true,
+      "fact": "川湖科技今日 +5.84%，00991A 持股 6.19%、為全市場 21 檔主動 ETF中持有最重",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "川湖科技大漲 5.84%，00991A 以 6.19% 持股居全市場主動 ETF之冠，經理人重押命中。",
+      "data": {
+        "stockid": "2059",
+        "pct_change": 5.84,
+        "weight_pct": 6.19,
+        "is_heaviest_among_universe": true,
+        "universe_size": 21
+      }
+    },
+    {
+      "id": "R1-3037-2026-12-24",
+      "rule": "R1",
+      "score": 36.13,
+      "selected": false,
+      "fact": "欣興電子今日 +5.45%，00991A 持股 6.63%、為全市場 21 檔主動 ETF中持有最重",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "欣興電子大漲 5.45%，00991A 以 6.63% 持股居全市場主動 ETF之冠，經理人重押命中。",
+      "data": {
+        "stockid": "3037",
+        "pct_change": 5.45,
+        "weight_pct": 6.63,
+        "is_heaviest_among_universe": true,
+        "universe_size": 21
+      }
+    },
+    {
+      "id": "R1-2345-2026-12-24",
+      "rule": "R1",
+      "score": 29.84,
+      "selected": false,
+      "fact": "智邦科技今日 +6.35%，00991A 持股 4.7%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "智邦科技大漲 6.35%，00991A 以 4.7% 持股重倉布局，經理人重押命中。",
+      "data": {
+        "stockid": "2345",
+        "pct_change": 6.35,
+        "weight_pct": 4.7,
+        "is_heaviest_among_universe": false,
+        "universe_size": 21
+      }
+    },
+    {
+      "id": "R3-3026-20261127-t8",
+      "rule": "R3",
+      "score": 22.66,
+      "selected": false,
+      "fact": "11/27 減碼 禾伸堂企，其後回跌 11.3%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 11/27 提前減碼禾伸堂企，隨後該股回跌 11.3%，成功避開損失。",
+      "data": {
+        "stockid": "3026",
+        "event_date": "2026-11-27",
+        "direction": "trim",
+        "qty_change_pct": -18.5,
+        "weight_pct": 1.445,
+        "return_since_pct": -11.33,
+        "tier": 8
+      }
+    }
+  ],
+  "push": {
+    "attempted": true,
+    "sent": true,
+    "reason": null,
+    "message_chars": 626,
+    "line_status": 200,
+    "candidate_count": 8,
+    "selected_count": 5
+  }
+}
