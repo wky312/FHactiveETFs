@@ -1,0 +1,256 @@
+{
+  "date": "2026-12-28",
+  "scanned_at": "2026-12-29T12:05:54+08:00",
+  "config_snapshot": {
+    "r1": {
+      "min_daily_pct": 3.0,
+      "top_n_holdings": 10
+    },
+    "r2": {
+      "overweight_multiple": 2.0,
+      "overweight_min_weight_pct": 1.0,
+      "min_daily_pct": 5.0,
+      "new_high_lookback_days": 60,
+      "exclusive_score_multiplier": 1.5
+    },
+    "r3": {
+      "lookback_trading_days": 20,
+      "min_qty_change_pct": 10.0,
+      "min_weight_pct": 0.5,
+      "tiers_pct": [
+        8,
+        15,
+        30
+      ]
+    },
+    "r4": {
+      "streak_days": [
+        3,
+        5,
+        10
+      ],
+      "rank_top_n": 3,
+      "new_high_cooldown_trading_days": 5,
+      "benchmark_ticker": null
+    },
+    "r5": {
+      "streak_days": [
+        5,
+        10,
+        20
+      ],
+      "aum_milestone_billion_twd": 50,
+      "single_day_min_billion_twd": 1.0,
+      "peer_group": "overseas"
+    },
+    "scoring": {
+      "r3_multiplier": 2.0,
+      "r4_streak_multiplier": 3.0,
+      "r4_rank_multiplier": 10.0,
+      "r4_new_high_score": 15.0,
+      "r5_streak_multiplier": 2.0,
+      "r5_milestone_score": 12.0,
+      "r5_single_day_first_score": 10.0
+    }
+  },
+  "sources": {
+    "own_holdings": "ok",
+    "attr_supabase": "ok",
+    "twse_mis": "ok",
+    "yahoo": "ok",
+    "site_peer_performance": "ok",
+    "site_cumulative_return": "ok",
+    "peer_redemption": "ok"
+  },
+  "skipped_rules": [],
+  "candidates": [
+    {
+      "id": "R3-RBRK US-20261207-t30",
+      "rule": "R3",
+      "score": 60.22,
+      "selected": true,
+      "fact": "12/7 加碼的 Rubrik公司 至今 +30.1%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 12/7 加碼Rubrik公司，至今上漲 30.1%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "RBRK US",
+        "event_date": "2026-12-07",
+        "direction": "add",
+        "qty_change_pct": 125.0,
+        "weight_pct": 0.985,
+        "return_since_pct": 30.11,
+        "tier": 30
+      }
+    },
+    {
+      "id": "R3-ANT US-20261215-t15",
+      "rule": "R3",
+      "score": 38.6,
+      "selected": true,
+      "fact": "12/15 加碼的 Anthropic公司 至今 +19.3%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 12/15 加碼Anthropic公司，至今上漲 19.3%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "ANT US",
+        "event_date": "2026-12-15",
+        "direction": "add",
+        "qty_change_pct": 20.2,
+        "weight_pct": 5.296,
+        "return_since_pct": 19.3,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-AVGO US-20261214-t15",
+      "rule": "R3",
+      "score": 32.6,
+      "selected": true,
+      "fact": "12/14 加碼的 博通公司 至今 +16.3%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 12/14 加碼博通公司，至今上漲 16.3%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "AVGO US",
+        "event_date": "2026-12-14",
+        "direction": "add",
+        "qty_change_pct": 100.0,
+        "weight_pct": 1.327,
+        "return_since_pct": 16.3,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-NTSK US-20261207-t15",
+      "rule": "R3",
+      "score": 31.01,
+      "selected": true,
+      "fact": "12/7 加碼的 Netskope Inc 至今 +15.5%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 12/7 加碼Netskope Inc，至今上漲 15.5%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "NTSK US",
+        "event_date": "2026-12-07",
+        "direction": "add",
+        "qty_change_pct": 33.5,
+        "weight_pct": 3.223,
+        "return_since_pct": 15.5,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-FTNT US-20261209-t15",
+      "rule": "R3",
+      "score": 30.69,
+      "selected": true,
+      "fact": "12/9 加碼的 防特網公司 至今 +15.3%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 12/9 加碼防特網公司，至今上漲 15.3%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "FTNT US",
+        "event_date": "2026-12-09",
+        "direction": "add",
+        "qty_change_pct": 120.0,
+        "weight_pct": 1.276,
+        "return_since_pct": 15.35,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-META US-20261202-t8",
+      "rule": "R3",
+      "score": 25.8,
+      "selected": false,
+      "fact": "12/2 加碼的 Meta平台公司 至今 +12.9%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 12/2 加碼Meta平台公司，至今上漲 12.9%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "META US",
+        "event_date": "2026-12-02",
+        "direction": "add",
+        "qty_change_pct": 233.3,
+        "weight_pct": 1.032,
+        "return_since_pct": 12.9,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-SEI US-20261210-t8",
+      "rule": "R3",
+      "score": 23.91,
+      "selected": false,
+      "fact": "12/10 加碼的 索拉羅斯能源基礎設施公司 至今 +12.0%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 12/10 加碼索拉羅斯能源基礎設施公司，至今上漲 12.0%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "SEI US",
+        "event_date": "2026-12-10",
+        "direction": "add",
+        "qty_change_pct": 42.4,
+        "weight_pct": 1.015,
+        "return_since_pct": 11.95,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-CSCO US-20261215-t8",
+      "rule": "R3",
+      "score": 23.24,
+      "selected": false,
+      "fact": "12/15 加碼的 思科 至今 +11.6%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 12/15 加碼思科，至今上漲 11.6%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "CSCO US",
+        "event_date": "2026-12-15",
+        "direction": "add",
+        "qty_change_pct": 25.6,
+        "weight_pct": 1.999,
+        "return_since_pct": 11.62,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-U US-20261214-t8",
+      "rule": "R3",
+      "score": 16.68,
+      "selected": false,
+      "fact": "12/14 加碼的 Unity軟體公司 至今 +8.3%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 12/14 加碼Unity軟體公司，至今上漲 8.3%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "U US",
+        "event_date": "2026-12-14",
+        "direction": "add",
+        "qty_change_pct": 100.0,
+        "weight_pct": 0.577,
+        "return_since_pct": 8.34,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R2-RBRK US-2026-12-28",
+      "rule": "R2",
+      "score": 10.3,
+      "selected": false,
+      "fact": "顯著超配持股 Rubrik公司創 60 日新高（00409A 權重 2.06%，其他海外主動 ETF 最高僅 0.55%）",
+      "angle": "顯著超配股發威：別人沒有的上漲",
+      "draft": "昨日 Rubrik公司（RBRK）創 60 日新高。\n00409A 自 12/4 首次買進，並於 12/7、12/9、12/23 加碼；截至 12/28 持有 46 張、占淨值 2.088%，報酬約 +21.2%。",
+      "data": {
+        "stockid": "RBRK US",
+        "pct_change": 0.64,
+        "weight_pct": 2.06,
+        "exclusive": false,
+        "new_high": true,
+        "others_max_weight": 0.55
+      }
+    }
+  ],
+  "push": {
+    "attempted": true,
+    "sent": true,
+    "reason": null,
+    "message_chars": 531,
+    "line_status": 200,
+    "candidate_count": 10,
+    "selected_count": 5
+  }
+}
