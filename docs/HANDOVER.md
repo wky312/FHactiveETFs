@@ -227,7 +227,7 @@ DRY_RUN=1 SCAN_DATE=2026-07-03 python scripts/highlight_scan.py
   「GlobalSign GCC R46 OV TLS CA 2025」，瀏覽器看正常，但 Python 報 `CERTIFICATE_VERIFY_FAILED
   (unable to get local issuer certificate)`、Node 報 `UNABLE_TO_VERIFY_LEAF_SIGNATURE`／`fetch failed`
   → 當日摘要「No base data found」、網站復華持股／淨值全空。修法是補那張中繼憑證（不是關驗證）：
-  Python `scripts/ca_bundle.py` + `scripts/certs/*.pem`（daily_summary / update_holdings 開頭 install），
+  Python `scripts/ca_bundle.py` + `scripts/certs/*.crt`（PEM 內容；`.gitignore` 擋 `*.pem`，所以用 .crt）（daily_summary / update_holdings 開頭 install），
   Node `lib/extraCa.ts`（打復華的模組 side-effect import）。日後若再換憑證又壞，用
   `openssl s_client -connect www.fhtrust.com.tw:443 -showcerts` 看 issuer，到該 CA 官網下載中繼憑證換掉即可。
 

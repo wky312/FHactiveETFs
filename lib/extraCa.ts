@@ -7,7 +7,7 @@
    仍要串到系統信任的根憑證才會過）。復華日後若修好、改送完整鏈，這段留著也無害。
    來源：https://secure.globalsign.com/cacert/gsgccr46ovtlsca2025.crt（有效至 2029-06-23）
    SHA-256：D1:60:E2:DE:4E:56:CB:10:B6:6C:1C:B0:AD:CB:79:CF:93:C7:8D:CD:9D:B3:0C:20:18:22:02:62:C0:40:63:F9
-   Python 端（scripts/）用同一張：scripts/certs/globalsign_gcc_r46_ov_tls_ca_2025.pem。
+   Python 端（scripts/）用同一張：scripts/certs/globalsign_gcc_r46_ov_tls_ca_2025.crt。
    用法：在會打復華的模組最上面 `import './extraCa';`（side-effect import，只會執行一次）。 */
 import tls from 'node:tls';
 

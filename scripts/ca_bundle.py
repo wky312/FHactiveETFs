@@ -4,8 +4,10 @@
 「GlobalSign GCC R46 OV TLS CA 2025」→ requests 報 CERTIFICATE_VERIFY_FAILED
 （unable to get local issuer certificate），每日摘要／持股更新全部抓不到。
 
-install() 把 certifi 的根憑證 + scripts/certs/*.pem 合併成一份 bundle，設進 REQUESTS_CA_BUNDLE
-（requests 預設 verify=True 時會讀它）。不是關掉驗證：中繼憑證仍要串到 certifi 裡的
+install() 把 certifi 的根憑證 + scripts/certs/*.crt 合併成一份 bundle，設進 REQUESTS_CA_BUNDLE
+（requests 預設 verify=True 時會讀它）。
+⚠ 憑證檔副檔名用 .crt（內容是 PEM）：.gitignore 擋了 *.pem，用 .pem 不會進 repo。
+不是關掉驗證：中繼憑證仍要串到 certifi 裡的
 GlobalSign Root R46 才會過。已經有人設了 REQUESTS_CA_BUNDLE 就不覆蓋。
 Node 端（Vercel）同一張憑證在 lib/extraCa.ts。
 """
@@ -21,7 +23,7 @@ _CERT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "certs")
 def install() -> str | None:
     if os.environ.get("REQUESTS_CA_BUNDLE"):
         return os.environ["REQUESTS_CA_BUNDLE"]
-    extras = sorted(glob.glob(os.path.join(_CERT_DIR, "*.pem")))
+    extras = sorted(glob.glob(os.path.join(_CERT_DIR, "*.crt")))
     if not extras:
         return None
     try:
