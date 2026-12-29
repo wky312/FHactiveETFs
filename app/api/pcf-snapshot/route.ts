@@ -1,3 +1,4 @@
+import '@/lib/extraCa'; // 補復華缺的中繼憑證（2026-12-29 起）
 import { NextRequest, NextResponse } from 'next/server';
 
 const PCF_URL = 'https://www.fhtrust.com.tw/api/ETFPcf';

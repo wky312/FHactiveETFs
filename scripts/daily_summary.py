@@ -11,6 +11,9 @@ import json
 import time
 import asyncio
 import requests
+
+import ca_bundle  # 補復華缺的中繼憑證（2026-12-29 起），見 scripts/ca_bundle.py
+ca_bundle.install()
 from datetime import datetime, timedelta, date
 import pytz
 

@@ -223,6 +223,13 @@ DRY_RUN=1 SCAN_DATE=2026-07-03 python scripts/highlight_scan.py
   時提早收工（單調遞增，掃過頭不可能再對上）。
 - ⚠ 復華官網每隔一陣子會有整站維護（例：2026-09-12 08:00–20:00 全站回 HTML 公告頁），
   期間 00929/00712 兩欄會是空的——那是維護不是壞掉，維護結束後補跑 backfill 即可。
+- ⚠ **復華官網憑證缺中繼憑證（2026-12-29 起）**：換成 GlobalSign 新憑證後伺服器沒送
+  「GlobalSign GCC R46 OV TLS CA 2025」，瀏覽器看正常，但 Python 報 `CERTIFICATE_VERIFY_FAILED
+  (unable to get local issuer certificate)`、Node 報 `UNABLE_TO_VERIFY_LEAF_SIGNATURE`／`fetch failed`
+  → 當日摘要「No base data found」、網站復華持股／淨值全空。修法是補那張中繼憑證（不是關驗證）：
+  Python `scripts/ca_bundle.py` + `scripts/certs/*.pem`（daily_summary / update_holdings 開頭 install），
+  Node `lib/extraCa.ts`（打復華的模組 side-effect import）。日後若再換憑證又壞，用
+  `openssl s_client -connect www.fhtrust.com.tw:443 -showcerts` 看 issuer，到該 CA 官網下載中繼憑證換掉即可。
 
 ## 6. 給 AI 助手的額外提醒
 

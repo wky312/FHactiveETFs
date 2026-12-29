@@ -1,3 +1,4 @@
+import './extraCa'; // 補復華缺的中繼憑證（2026-12-29 起）
 export interface ScaleDay {
   date: string;   // actBuyValDate, YYYY/MM/DD
   netSub: number; // 億元 (negative = net redemption)
