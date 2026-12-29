@@ -1,6 +1,6 @@
 {
   "date": "2026-12-29",
-  "scanned_at": "2026-12-29T01:22:59+08:00",
+  "scanned_at": "2026-12-29T23:31:12+08:00",
   "config_snapshot": {
     "r1": {
       "min_daily_pct": 3.0,
@@ -63,12 +63,131 @@
     "peer_redemption": "ok"
   },
   "skipped_rules": [],
-  "candidates": [],
+  "candidates": [
+    {
+      "id": "R3-3653-20261210-t8",
+      "rule": "R3",
+      "score": 16.27,
+      "selected": true,
+      "fact": "12/10 加碼的 健策精密 至今 +8.1%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 12/10 加碼健策精密，至今上漲 8.1%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "3653",
+        "event_date": "2026-12-10",
+        "direction": "add",
+        "qty_change_pct": 54.2,
+        "weight_pct": 1.926,
+        "return_since_pct": 8.14,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R1-2383-2026-12-29",
+      "rule": "R1",
+      "score": 10.81,
+      "selected": true,
+      "fact": "台光電子今日 +8.79%，00409A 持股 1.23%、為海外主動 ETF 觀測群 9 檔中持有最重",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "今日 台光電子（2383）上漲約 8.79%。\n00409A 最近於 11/25 重新建倉，並於 11/27、11/30、12/1、12/3 加碼；截至 12/24 持有 40 張、占淨值 1.231%，報酬約 -5.9%。",
+      "data": {
+        "stockid": "2383",
+        "pct_change": 8.79,
+        "weight_pct": 1.23,
+        "is_heaviest_among_universe": true,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R2-2383-2026-12-29",
+      "rule": "R2",
+      "score": 10.81,
+      "selected": true,
+      "fact": "顯著超配持股 台光電子今日 +8.79%（00409A 權重 1.23%，其他海外主動 ETF 最高僅 0.61%）",
+      "angle": "顯著超配股發威：別人沒有的上漲",
+      "draft": "今日 台光電子（2383）上漲約 8.79%。\n00409A 最近於 11/25 重新建倉，並於 11/27、11/30、12/1、12/3 加碼；截至 12/24 持有 40 張、占淨值 1.231%，報酬約 -5.9%。",
+      "data": {
+        "stockid": "2383",
+        "pct_change": 8.79,
+        "weight_pct": 1.23,
+        "exclusive": false,
+        "new_high": false,
+        "others_max_weight": 0.61
+      }
+    },
+    {
+      "id": "R2-3653-2026-12-29",
+      "rule": "R2",
+      "score": 10.76,
+      "selected": true,
+      "fact": "獨門持股 健策精密今日 +7.71%（00409A 權重 0.93%，其他海外主動 ETF 皆未持有）",
+      "angle": "獨門股發威：別人沒有的上漲",
+      "draft": "今日 健策精密（3653）上漲約 7.71%。\n00409A 最近於 12/1 重新建倉，並於 12/10、12/16、12/17 加碼；截至 12/24 持有 20 張、占淨值 0.933%，報酬約 +5.9%。",
+      "data": {
+        "stockid": "3653",
+        "pct_change": 7.71,
+        "weight_pct": 0.93,
+        "exclusive": true,
+        "new_high": false,
+        "others_max_weight": null
+      }
+    },
+    {
+      "id": "R1-3653-2026-12-29",
+      "rule": "R1",
+      "score": 7.17,
+      "selected": true,
+      "fact": "健策精密今日 +7.71%，00409A 持股 0.93%、為海外主動 ETF 觀測群 9 檔中持有最重",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "今日 健策精密（3653）上漲約 7.71%。\n00409A 最近於 12/1 重新建倉，並於 12/10、12/16、12/17 加碼；截至 12/24 持有 20 張、占淨值 0.933%，報酬約 +5.9%。",
+      "data": {
+        "stockid": "3653",
+        "pct_change": 7.71,
+        "weight_pct": 0.93,
+        "is_heaviest_among_universe": true,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R1-3017-2026-12-29",
+      "rule": "R1",
+      "score": 3.67,
+      "selected": false,
+      "fact": "奇鋐科技今日 +3.08%，00409A 持股 1.19%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "今日 奇鋐科技（3017）上漲約 3.08%。\n00409A 最近於 11/25 重新建倉，並於 11/27、12/1、12/3 加碼；截至 12/24 持有 54 張、占淨值 1.189%，報酬約 -8.1%。",
+      "data": {
+        "stockid": "3017",
+        "pct_change": 3.08,
+        "weight_pct": 1.19,
+        "is_heaviest_among_universe": false,
+        "universe_size": 9
+      }
+    },
+    {
+      "id": "R1-6324 JP-2026-12-29",
+      "rule": "R1",
+      "score": NaN,
+      "selected": false,
+      "fact": "諧波驅動系統公司今日 +nan%，00409A 持股 0.84%",
+      "angle": "重倉命中：主動選股的含金量",
+      "draft": "今日 諧波驅動系統公司（6324）上漲約 nan%。\n00409A 自 12/21 首次買進；截至 12/24 持有 63 張、占淨值 0.838%，報酬約 +nan%。",
+      "data": {
+        "stockid": "6324 JP",
+        "pct_change": NaN,
+        "weight_pct": 0.84,
+        "is_heaviest_among_universe": false,
+        "universe_size": 9
+      }
+    }
+  ],
   "push": {
-    "attempted": false,
-    "sent": false,
-    "reason": "no_candidates",
-    "candidate_count": 0,
-    "selected_count": 0
+    "attempted": true,
+    "sent": true,
+    "reason": null,
+    "message_chars": 906,
+    "line_status": 200,
+    "candidate_count": 7,
+    "selected_count": 5
   }
 }
