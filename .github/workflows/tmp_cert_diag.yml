@@ -1,0 +1,28 @@
+name: TMP cert diag (delete me)
+on:
+  push:
+    branches: [fix/fhtrust-cert]
+    paths: [.github/workflows/tmp_cert_diag.yml]
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.11' }
+      - run: pip install requests pytz
+      - run: |
+          env | grep -i "ca_bundle\|ssl_cert\|cert" || true
+          echo | openssl s_client -connect www.fhtrust.com.tw:443 -servername www.fhtrust.com.tw -showcerts 2>/dev/null | grep -E "^ ?[0-9] s:|^   i:|Verify return"
+          echo | openssl s_client -connect www.fhtrust.com.tw:443 -servername www.fhtrust.com.tw 2>/dev/null | openssl x509 -noout -issuer -dates -ext authorityInfoAccess
+          dig +short www.fhtrust.com.tw || getent hosts www.fhtrust.com.tw
+      - run: |
+          cd scripts && python - <<'PY'
+          import requests, ca_bundle, os
+          print('install ->', ca_bundle.install(), os.environ.get('REQUESTS_CA_BUNDLE'))
+          try:
+              r = requests.get('https://www.fhtrust.com.tw/api/assets?fundID=ETF23&qDate=2026/12/29', timeout=30)
+              print('status', r.status_code, r.text[:120])
+          except Exception as e:
+              print('ERR', e)
+          PY
