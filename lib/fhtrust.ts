@@ -1,3 +1,4 @@
+import './extraCa'; // 補復華缺的中繼憑證（2026-12-29 起）
 import { Holding, HoldingsResponse } from './types';
 import { stockidToYfTicker, getSuffixCountry, TW_BARE_CODE } from './exchangeMap';
 import { getCountry } from './country';
