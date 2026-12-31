@@ -52,6 +52,8 @@ export interface LiveNav {
   mkt: number | null; preMkt: number | null; dpPct: number | null; time: string; source: string;
   /** 投信官網的即時預估淨值頁（畫面上附連結） */
   refUrl?: string;
+  /** 發行單位數（證交所總表 c 欄；×預估淨值≈基金規模）。只有總表來源才有。 */
+  units?: number | null;
 }
 export interface LiveContributionResult {
   fund: string; fundName: string; holdingsDate: string; asOf: string;
@@ -183,7 +185,7 @@ const ISSUER_OF_HOST: [RegExp, string][] = [
   [/jpmorgan/, '摩根'], [/capitalfund/, '群益'], [/allianz/, '安聯'],
 ];
 let _allEtf: { ts: number; m: Map<string, LiveNav> } | null = null;
-async function loadAllEtfNav(): Promise<Map<string, LiveNav>> {
+export async function loadAllEtfNav(): Promise<Map<string, LiveNav>> {
   if (_allEtf && Date.now() - _allEtf.ts < 5000) return _allEtf.m;
   const m = new Map<string, LiveNav>();
   try {
@@ -203,7 +205,7 @@ async function loadAllEtfNav(): Promise<Map<string, LiveNav>> {
         const d = String(x.i ?? '');
         m.set(String(x.a).toUpperCase(), {
           pnav, prePnav: pre, preDate: '', navChgPct: (pnav / pre - 1) * 100,
-          mkt: num(x.e), preMkt: null, dpPct: num(x.g),
+          mkt: num(x.e), preMkt: null, dpPct: num(x.g), units: num(x.c),
           time: /^\d{8}$/.test(d) ? `${d.slice(0, 4)}/${d.slice(4, 6)}/${d.slice(6, 8)} ${x.j ?? ''}` : String(x.j ?? ''),
           source: `${issuer}投信官網`, refUrl: ref || undefined,
         });
