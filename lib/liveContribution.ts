@@ -91,11 +91,47 @@ const YAHOO_SECTOR_ZH: Record<string, string> = {
   'Industrials': '工業', 'Energy': '能源', 'Basic Materials': '原物料', 'Real Estate': '不動產',
   'Utilities': '公用事業',
 };
+/* Yahoo 的 Technology 太粗（軟體、半導體、硬體全混在一起 → 以前一律叫「其他科技」）。
+   改看 assetProfile.industry 細分；能對到內建海外族群的就用族群名（才會跟內建分類合併在同一列）。
+   對不到的 Technology 產業才留「其他科技」。 */
+const TECH_INDUSTRY_ZH: Record<string, string> = {
+  // 前三個名稱刻意與內建族群（去掉括號英文）一致，才會併成同一列
+  'Software - Infrastructure': '軟體、資安與 AI 雲端服務',
+  'Software - Application': '軟體、資安與 AI 雲端服務',
+  'Information Technology Services': 'IT 服務與顧問',
+  'Semiconductors': '其他半導體',
+  'Semiconductor Equipment & Materials': '半導體設備、測試與探針卡',
+  'Electronic Components': '被動元件與電子零組件',
+  'Communication Equipment': '高速傳輸與網通介面',
+  'Computer Hardware': '電腦硬體與儲存',
+  'Consumer Electronics': '消費性電子',
+  'Scientific & Technical Instruments': '科學與量測儀器',
+  'Electronics & Computer Distribution': '電子通路',
+  'Solar': '太陽能',
+};
+/* 內建族群沒收、Yahoo 又只給 Technology（或 industry 不完整，如剛掛牌的 Anthropic）的個股，逐檔指定。
+   2026-12-31 依線上「其他科技」清單整理；鍵＝canonicalCode（美股裸代號、日股 xxxx.T）。 */
+const SW = '軟體、資安與 AI 雲端服務', IT = 'IT 服務與顧問', IC = '算力與 IC 設計', NET = '高速傳輸與網通介面';
+const TECH_CODE_ZH: Record<string, string> = {
+  ANT: SW,            // Anthropic：AI 模型（Claude）與 API 服務
+  FROG: SW, GTLB: SW, // JFrog、GitLab：軟體開發／DevOps 平台
+  ESTC: SW, GWRE: SW, HUBS: SW, ZM: SW, U: SW, // Elastic、Guidewire、HubSpot、Zoom、Unity
+  FTNT: SW, TENB: SW, SAIL: SW, ATEN: SW, FFIV: SW, // Fortinet、Tenable、SailPoint、A10、F5：資安
+  IBM: IT, ACN: IT, '6701.T': IT, // IBM、埃森哲、日本電氣 NEC
+  LSCC: IC, SNPS: IC, // Lattice（FPGA）、Synopsys（EDA／IP）
+  MTSI: NET, SWKS: NET, APH: NET, // MACOM、Skyworks（射頻／光通訊晶片）、安費諾（高速連接器）
+  TTMI: '載板與高階 PCB / 材料', // TTM Technologies
+  JBL: 'AI 伺服器整機與機構件',  // Jabil（電子代工 EMS）
+  ENTG: '半導體材料',            // Entegris
+  TDY: '科學與量測儀器',          // Teledyne
+};
 const _sectorCache = new Map<string, string>();
 async function sectorOf(raw: string): Promise<string> {
   const code = canonicalCode(stockidToYfTicker(raw).ticker || raw).toUpperCase();
   const builtin = groupOfCode.get(code) ?? groupOfCode.get(raw.split(/\s+/)[0].toUpperCase());
   if (builtin) return builtin;
+  const fixed = TECH_CODE_ZH[code];
+  if (fixed) return fixed;
   const hit = _sectorCache.get(raw);
   if (hit) return hit;
   let out = '其他／未分類';
@@ -104,7 +140,11 @@ async function sectorOf(raw: string): Promise<string> {
     try {
       const q = await yf.quoteSummary(sym, { modules: ['assetProfile'] }, { validateResult: false });
       const sec: string | undefined = q?.assetProfile?.sector;
-      if (sec) { out = YAHOO_SECTOR_ZH[sec] ?? sec; break; }
+      const ind: string | undefined = q?.assetProfile?.industry;
+      if (sec) {
+        out = (sec === 'Technology' && ind && TECH_INDUSTRY_ZH[ind]) || YAHOO_SECTOR_ZH[sec] || sec;
+        break;
+      }
     } catch { /* 換下一個代號 */ }
   }
   _sectorCache.set(raw, out);
