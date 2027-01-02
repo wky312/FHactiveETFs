@@ -1,0 +1,221 @@
+{
+  "date": "2027-01-01",
+  "scanned_at": "2027-01-02T10:21:59+08:00",
+  "config_snapshot": {
+    "r1": {
+      "min_daily_pct": 3.0,
+      "top_n_holdings": 10
+    },
+    "r2": {
+      "overweight_multiple": 2.0,
+      "overweight_min_weight_pct": 1.0,
+      "min_daily_pct": 5.0,
+      "new_high_lookback_days": 60,
+      "exclusive_score_multiplier": 1.5
+    },
+    "r3": {
+      "lookback_trading_days": 20,
+      "min_qty_change_pct": 10.0,
+      "min_weight_pct": 0.5,
+      "tiers_pct": [
+        8,
+        15,
+        30
+      ]
+    },
+    "r4": {
+      "streak_days": [
+        3,
+        5,
+        10
+      ],
+      "rank_top_n": 3,
+      "new_high_cooldown_trading_days": 5,
+      "benchmark_ticker": null
+    },
+    "r5": {
+      "streak_days": [
+        5,
+        10,
+        20
+      ],
+      "aum_milestone_billion_twd": 50,
+      "single_day_min_billion_twd": 1.0,
+      "peer_group": "overseas"
+    },
+    "scoring": {
+      "r3_multiplier": 2.0,
+      "r4_streak_multiplier": 3.0,
+      "r4_rank_multiplier": 10.0,
+      "r4_new_high_score": 15.0,
+      "r5_streak_multiplier": 2.0,
+      "r5_milestone_score": 12.0,
+      "r5_single_day_first_score": 10.0
+    }
+  },
+  "sources": {
+    "own_holdings": "stale",
+    "attr_supabase": "ok",
+    "twse_mis": "ok",
+    "yahoo": "ok",
+    "site_peer_performance": "ok",
+    "site_cumulative_return": "ok",
+    "peer_redemption": "ok"
+  },
+  "skipped_rules": [],
+  "candidates": [
+    {
+      "id": "R3-RBRK US-20261223-t15",
+      "rule": "R3",
+      "score": 37.83,
+      "selected": true,
+      "fact": "12/23 加碼的 Rubrik公司 至今 +18.9%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 12/23 加碼Rubrik公司，至今上漲 18.9%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "RBRK US",
+        "event_date": "2026-12-23",
+        "direction": "add",
+        "qty_change_pct": 15.0,
+        "weight_pct": 2.052,
+        "return_since_pct": 18.92,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-NTSK US-20261203-t15",
+      "rule": "R3",
+      "score": 36.13,
+      "selected": true,
+      "fact": "12/3 加碼的 Netskope Inc 至今 +18.1%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 12/3 加碼Netskope Inc，至今上漲 18.1%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "NTSK US",
+        "event_date": "2026-12-03",
+        "direction": "add",
+        "qty_change_pct": 22.2,
+        "weight_pct": 2.371,
+        "return_since_pct": 18.07,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-CSCO US-20261210-t15",
+      "rule": "R3",
+      "score": 31.41,
+      "selected": true,
+      "fact": "12/10 加碼的 思科 至今 +15.7%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 12/10 加碼思科，至今上漲 15.7%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "CSCO US",
+        "event_date": "2026-12-10",
+        "direction": "add",
+        "qty_change_pct": 30.0,
+        "weight_pct": 1.528,
+        "return_since_pct": 15.7,
+        "tier": 15
+      }
+    },
+    {
+      "id": "R3-CBRS US-20261228-t8",
+      "rule": "R3",
+      "score": 21.5,
+      "selected": true,
+      "fact": "12/28 減碼 Cerebras系統公司，其後回跌 10.8%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 12/28 提前減碼Cerebras系統公司，隨後該股回跌 10.8%，成功避開損失。",
+      "data": {
+        "stockid": "CBRS US",
+        "event_date": "2026-12-28",
+        "direction": "trim",
+        "qty_change_pct": -96.2,
+        "weight_pct": 1.069,
+        "return_since_pct": -10.75,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-ANT US-20261216-t8",
+      "rule": "R3",
+      "score": 20.24,
+      "selected": true,
+      "fact": "12/16 加碼的 Anthropic公司 至今 +10.1%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 12/16 加碼Anthropic公司，至今上漲 10.1%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "ANT US",
+        "event_date": "2026-12-16",
+        "direction": "add",
+        "qty_change_pct": 16.8,
+        "weight_pct": 6.142,
+        "return_since_pct": 10.12,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-SEI US-20261210-t8",
+      "rule": "R3",
+      "score": 19.85,
+      "selected": false,
+      "fact": "12/10 加碼的 索拉羅斯能源基礎設施公司 至今 +9.9%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 12/10 加碼索拉羅斯能源基礎設施公司，至今上漲 9.9%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "SEI US",
+        "event_date": "2026-12-10",
+        "direction": "add",
+        "qty_change_pct": 42.4,
+        "weight_pct": 1.015,
+        "return_since_pct": 9.92,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-META US-20261202-t8",
+      "rule": "R3",
+      "score": 17.75,
+      "selected": false,
+      "fact": "12/2 加碼的 Meta平台公司 至今 +8.9%",
+      "angle": "操作驗證：加碼點位精準",
+      "draft": "經理人 12/2 加碼Meta平台公司，至今上漲 8.9%，展現主動管理的判斷力。",
+      "data": {
+        "stockid": "META US",
+        "event_date": "2026-12-02",
+        "direction": "add",
+        "qty_change_pct": 233.3,
+        "weight_pct": 1.032,
+        "return_since_pct": 8.88,
+        "tier": 8
+      }
+    },
+    {
+      "id": "R3-COHR US-20261223-t8",
+      "rule": "R3",
+      "score": 17.02,
+      "selected": false,
+      "fact": "12/23 減碼 高意公司，其後回跌 8.5%",
+      "angle": "操作驗證：減碼躲過回檔",
+      "draft": "經理人 12/23 提前減碼高意公司，隨後該股回跌 8.5%，成功避開損失。",
+      "data": {
+        "stockid": "COHR US",
+        "event_date": "2026-12-23",
+        "direction": "trim",
+        "qty_change_pct": -41.1,
+        "weight_pct": 2.316,
+        "return_since_pct": -8.51,
+        "tier": 8
+      }
+    }
+  ],
+  "push": {
+    "attempted": true,
+    "sent": true,
+    "reason": null,
+    "message_chars": 545,
+    "line_status": 200,
+    "candidate_count": 8,
+    "selected_count": 5
+  }
+}

@@ -1,7 +1,6 @@
 {
-  "updated_at": "2027-01-01T10:21:46+08:00",
+  "updated_at": "2027-01-02T10:21:59+08:00",
   "pushed_dates": [
-    "2026-10-08",
     "2026-10-09",
     "2026-10-12",
     "2026-10-13",
@@ -60,7 +59,8 @@
     "2026-12-28",
     "2026-12-29",
     "2026-12-30",
-    "2026-12-31"
+    "2026-12-31",
+    "2027-01-01"
   ],
   "r3_events": {
     "AMD US|2026/11/06": {
@@ -281,7 +281,7 @@
     },
     "CSCO US|2026/12/10": {
       "direction": "add",
-      "tier_pushed": 8
+      "tier_pushed": 15
     },
     "AVGO US|2026/12/14": {
       "direction": "add",
@@ -298,6 +298,22 @@
     "FTNT US|2026/12/09": {
       "direction": "add",
       "tier_pushed": 15
+    },
+    "RBRK US|2026/12/23": {
+      "direction": "add",
+      "tier_pushed": 15
+    },
+    "NTSK US|2026/12/03": {
+      "direction": "add",
+      "tier_pushed": 15
+    },
+    "CBRS US|2026/12/28": {
+      "direction": "trim",
+      "tier_pushed": 8
+    },
+    "ANT US|2026/12/16": {
+      "direction": "add",
+      "tier_pushed": 8
     }
   },
   "r4_rank": {},
